@@ -13,7 +13,8 @@
 <main class="wrap">
   <h1>How strong are the assumptions behind cryptography?</h1>
   <p class="lead">Almost all cryptography rests on assumptions: that factoring is hard, that a lattice problem resists quantum computers, that a hash function has no shortcut. Delphi asks cryptographers how much they trust each assumption, over time, and publishes the answers with their names.</p>
-  <p><a class="btn" href="/nominate">Take part</a> <a class="btn ghost" href="/results">See the results</a></p>
+  <div id="opens"></div>
+  <p><a class="btn" href="/questions">Read the questions</a> <a class="btn ghost" href="/nominate">Take part</a></p>
 
   <h2>Why</h2>
   <p>The move to post-quantum cryptography forces decisions now, while expert opinion on the new assumptions is far from unanimous. A single consensus view, as in the key-size recommendations of the past, no longer exists. Delphi documents the range of opinions instead, so that the people who choose and parametrize cryptosystems can see where experts agree and where they do not.</p>
@@ -35,7 +36,8 @@
 </main>
 <div id="ftr"></div>
 <script type="module">
-import { $, header, footer } from "/app.mjs";
+import { $, header, footer, CONTACT, OPENS } from "/app.mjs";
+if (OPENS) $("#opens").innerHTML = `<div class="msg ok"><b>Delphi opens on ${OPENS}.</b> Until then the <a href="/questions">questions</a> are open for comment: write to <a href="mailto:${CONTACT}">${CONTACT}</a>. You can already <a href="/nominate">sign up</a> to take part.</div>`;
 $("#hdr").innerHTML = header("/");
 $("#ftr").innerHTML = footer;
 </script>

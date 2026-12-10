@@ -75,6 +75,8 @@ body.wide .wrap { max-width: 1140px; }
   nav a { margin-left: 0; margin-right: 16px; }
 }
 
+.tag-q { display: inline-block; font: 600 11px var(--sans); text-transform: uppercase; letter-spacing: .04em; color: #fff; background: #6b4fa0; border-radius: 4px; padding: 1px 6px; vertical-align: 2px; }
+
 /* results */
 .bars { display: grid; grid-template-columns: 120px 1fr; gap: 4px 12px; font-size: 13px; margin-top: 10px; align-items: center; }
 .bar { display: flex; height: 18px; border-radius: 3px; overflow: hidden; background: #eef0f4; }

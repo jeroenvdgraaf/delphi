@@ -28,7 +28,7 @@ const KIND = { risk: "risk", threshold: "threshold", choice: "choice", compare: 
   <div class="card"><h3>How the questions are answered</h3>
     <p><b>Risk:</b> a probability on a nine-step scale: ${doc.risk.map((r) => `${r.p} (${r.words})`).join(", ")}, or <i>no opinion</i>.</p>
     <p><b>Threshold:</b> the smallest parameter (a bit length or security level) the expert considers safe; ∞ means no value is safe.</p>
-    <p><b>Time frames:</b> most questions are answered for <i>now</i>, <i>within 3 years</i>, <i>within 10 years</i> and <i>within 30 years</i>. <i>Now</i> means that a well-funded actor can already do it, without having published it; the other time frames are cumulative.</p>
+    <p><b>Time frames:</b> most questions are answered for <i>now</i>, <i>within 3 years</i>, <i>within 10 years</i> and <i>within 30 years</i>. <i>Now</i> means that a well-funded actor can already do it, without having published it; the other time frames are cumulative. Rumors and unpublished results are exactly what the <i>now</i> column is for.</p>
     <p><b>Quantum computers:</b> experts who give question A2 a risk of ${esc(doc.risk.find((r) => r.v === doc.quantumTrigger.atLeast).p)} or more in some time frame also answer the questions marked <span class="tag-q">+ quantum</span> for an attacker with a quantum computer.</p>
     <p><b>Loses 10%:</b> the cost of the best attack drops by at least 10% of the claimed security level in bits, for example from 128 to 115 bits or fewer.</p>
   </div>`];

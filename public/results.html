@@ -24,23 +24,37 @@ const params = new URLSearchParams(location.search);
 (async () => {
   try {
     const round = 1;
-    const [doc, res] = await Promise.all([api("GET", "/api/questions"), api("GET", "/api/results")]);
-    if (!res.experts) { main.innerHTML = `<h1>Results</h1><p class="lead">No answers yet. Answers appear here as soon as experts give them.</p>`; return; }
+    const [doc, res, events] = await Promise.all([api("GET", "/api/questions"), api("GET", "/api/results"), api("GET", "/events.json").catch(() => [])]);
+    if (!res.experts) { main.innerHTML = `<h1>Results</h1><p class="lead">No answers yet. Answers appear here as soon as experts give them.</p>${timeline(events)}`; return; }
+    window.__events = events;
     render(doc, res, round);
   } catch (e) { main.innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
 })();
 
+// Events that may change opinions. Every answer is dated, so answers before and after each event can be compared (JSON export).
+function timeline(events) {
+  if (!events.length) return "";
+  return `<details class="card"><summary><b>Timeline of events</b> <span class="small muted">(answers are dated; the JSON download has every answer with its date)</span></summary>
+    <table class="data">${events.map((e) => `<tr><td style="white-space:nowrap">${esc(e.date)}</td><td>${esc(e.text)}</td></tr>`).join("")}</table></details>`;
+}
+
+// Comments are plain text; http(s) links become clickable, marked as user content.
+function linkify(s) {
+  return esc(s).replace(/https?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)\]]/g, (u) => `<a href="${u}" rel="nofollow ugc noopener noreferrer" target="_blank">${u}</a>`);
+}
+
 function render(doc, res, round) {
   const out = [`<h1>Results</h1>
     <p class="lead">${res.experts} ${res.experts === 1 ? "expert has" : "experts have"} answered so far. Each bar shows how many experts chose each value, per time frame.</p>
-    <p><a class="btn ghost small" href="/api/export.csv">Download CSV</a> <a class="btn ghost small" href="/api/export.json">Download JSON</a> <span class="small muted">The JSON file includes every expert's name, affiliation, answers and their revision history.</span></p>`];
+    <p><a class="btn ghost small" href="/api/export.csv">Download CSV</a> <a class="btn ghost small" href="/api/export.json">Download JSON</a> <span class="small muted">The JSON file includes every expert's name, affiliation, answers and their revision history.</span></p>
+    ${timeline(window.__events || [])}`];
   for (const s of doc.sections) {
     out.push(`<section class="sec"><h2>${s.id}. ${esc(s.title)}</h2>`);
     for (const q of s.questions) {
       out.push(`<div class="q"><h3><span class="qid">${q.id}</span>${esc(q.title)}</h3><p class="small">${esc(q.text)}</p>`);
       if (q.kind === "text") {
         const t = res.texts.filter((x) => x.qid === q.id);
-        out.push(t.length ? t.map((x) => `<p class="small"><b>${esc(x.name)}:</b> ${esc(x.text)}</p>`).join("") : `<p class="muted small">No comments.</p>`);
+        out.push(t.length ? t.map((x) => `<p class="small"><b>${esc(x.name)}:</b> ${linkify(x.text)}</p>`).join("") : `<p class="muted small">No comments.</p>`);
       } else {
         const vals = valuesOf(doc, q), cols = colorsFor(vals.length);
         if (!Object.keys(res.tally).some((k) => k.startsWith(q.id + "|"))) { out.push(`<p class="muted small">No answers.</p></div>`); continue; }
@@ -63,7 +77,7 @@ function render(doc, res, round) {
       out.push(`</div>`);
     }
     const com = res.comments.filter((x) => x.section === s.id);
-    if (com.length) out.push(`<div class="card"><h3>Comments on section ${s.id}</h3>${com.map((x) => `<p class="small"><b>${esc(x.name)}:</b> ${esc(x.text)}</p>`).join("")}</div>`);
+    if (com.length) out.push(`<div class="card"><h3>Comments on section ${s.id}</h3>${com.map((x) => `<p class="small"><b>${esc(x.name)}:</b> ${linkify(x.text)}</p>`).join("")}</div>`);
     out.push(`</section>`);
   }
   main.innerHTML = out.join("");

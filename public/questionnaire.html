@@ -81,7 +81,7 @@ function render() {
     <p><b>Risk</b> answers use this scale:</p>
     <table class="scale"><tr><th>Probability</th><th>Odds</th><th></th></tr>${doc.risk.map((r) => `<tr><td>${r.p}</td><td>${r.odds}</td><td>${r.words}</td></tr>`).join("")}</table>
     <p><b>Threshold</b> answers ask for the smallest safe parameter; ∞ means no value is safe.</p>
-    <p><b>Time frames.</b> <i>Now</i> means: a well-funded actor can already do it, without having published it. The other columns are cumulative ("within 10 years" includes the first 3), so answers should not go down from left to right; you will see a warning if they do.</p>
+    <p><b>Time frames.</b> <i>Now</i> means: a well-funded actor can already do it, without having published it. Rumors and unpublished results are exactly what the <i>now</i> column is for. The other columns are cumulative ("within 10 years" includes the first 3), so answers should not go down from left to right; you will see a warning if they do.</p>
     <p><b>Quantum computers.</b> If you give question A2 a risk of ${esc(doc.risk.find((r) => r.v === doc.quantumTrigger.atLeast).p)} or more in any time frame, later questions also show a row for an attacker with a quantum computer.</p>
   </details>
   <h2>Choose your sections</h2>

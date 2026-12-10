@@ -248,7 +248,11 @@
      "rows": [
       {
        "id": "p256",
-       "label": "NIST P-256 and P-384"
+       "label": "NIST P-256"
+      },
+      {
+       "id": "p384",
+       "label": "NIST P-384"
       },
       {
        "id": "c25519",

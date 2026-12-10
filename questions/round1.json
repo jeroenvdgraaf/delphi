@@ -84,6 +84,7 @@
  ],
  "quantumTrigger": {
   "question": "A2",
+  "row": "state",
   "atLeast": "0.1"
  },
  "sections": [
@@ -118,14 +119,25 @@
      "id": "A2",
      "v": 1,
      "kind": "risk",
-     "title": "Quantum computing",
-     "text": "What is the risk that a quantum computer breaks a public-key primitive deployed today (RSA, finite-field or elliptic-curve Diffie–Hellman, ECDSA, EdDSA) at its standard parameters?",
+     "title": "Cryptographically relevant quantum computer (CRQC)",
+     "text": "A CRQC is a quantum computer able to break a public-key primitive deployed today (for example RSA-2048, or ECDH and ECDSA on P-256) at its standard parameters. What is the risk that a CRQC exists, and is:",
      "frames": [
+      "now",
       "y3",
       "y10",
       "y30"
      ],
-     "note": "If you answer 10% or more in any time frame, the later questions also show a row for an attacker with a quantum computer."
+     "note": "If you answer 10% or more for a state actor in any time frame, the later questions also show a row for an attacker with a CRQC.",
+     "rows": [
+      {
+       "id": "state",
+       "label": "available to a well-funded state actor"
+      },
+      {
+       "id": "public",
+       "label": "generally accessible, for example commercially or as a cloud service"
+      }
+     ]
     },
     {
      "id": "A3",
@@ -236,7 +248,11 @@
      "rows": [
       {
        "id": "p256",
-       "label": "NIST P-256 and P-384"
+       "label": "NIST P-256"
+      },
+      {
+       "id": "p384",
+       "label": "NIST P-384"
       },
       {
        "id": "c25519",

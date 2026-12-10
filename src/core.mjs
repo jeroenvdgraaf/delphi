@@ -51,7 +51,7 @@ export function quantumOn(ix, latest) {
   if (!t) return true;
   const order = ix.doc.risk.map((r) => r.v);
   const min = order.indexOf(t.atLeast);
-  return latest.some((a) => a.qid === t.question && order.indexOf(a.value) >= min && min >= 0);
+  return latest.some((a) => a.qid === t.question && (!t.row || a.row === t.row) && order.indexOf(a.value) >= min && min >= 0);
 }
 
 // Warnings (not errors): a cumulative row whose answers go down from one time frame to the next.

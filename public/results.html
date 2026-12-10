@@ -70,7 +70,7 @@ function render(doc, res, round) {
             rowsHtml.push(`<div>${f === "-" ? "" : esc(doc.frames[f])} <span class="muted">(${n})</span></div><div class="bar">${parts}</div>`);
           }
           if (!rowsHtml.length) continue;
-          const label = [r.label, q.quantum ? (variant === "q" ? "quantum computer" : "classical computer") : ""].filter(Boolean).join(" · ");
+          const label = [r.label, q.quantum ? (variant === "q" ? "attacker with a CRQC" : "classical attacker") : ""].filter(Boolean).join(" · ");
           out.push(`${label ? `<p class="small" style="margin:12px 0 0"><b>${esc(label)}</b></p>` : ""}<div class="bars">${rowsHtml.join("")}</div>`);
         }
       }

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Jeroen van de Graaf
 // A minimal stand-in for the Cloudflare Durable Objects runtime, for tests and the local test server:
 // SQLite storage (node:sqlite), alarms (recorded, fired by hand), no WebSockets.

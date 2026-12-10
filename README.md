@@ -1,6 +1,7 @@
 # Delphi
 
 Signed expert opinions on the strength of cryptographic assumptions, collected in rounds and published as open data.
+Run by Jeroen van de Graaf (ZKBR, DCC/UFMG), based on an initial idea jointly with Arjen K. Lenstra.
 Background: J. van de Graaf and A. K. Lenstra, *Delphi: sharing assessments of cryptographic assumptions*, IACR ePrint 2024/157.
 
 - `questions/round1.json`: the questionnaire (36 questions in sections A–G). A question's wording must not change once a round is open: add a new id or raise `v` instead.

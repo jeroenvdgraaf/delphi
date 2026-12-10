@@ -36,5 +36,7 @@ export const header = (active) => `
   <nav>${[["/", "About"], ["/questionnaire", "Questionnaire"], ["/results", "Results"], ["/nominate", "Take part"]]
     .map(([h, t]) => `<a href="${h}"${h === active ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>
 </div></header>`;
-export const footer = `<footer><div class="wrap">Delphi is run by the ZKBR research group, Department of Computer Science, UFMG (Brazil), with Arjen K. Lenstra.
-Answers are published with the expert's name when a round closes; email addresses never are.</div></footer>`;
+export const CONTACT = "info@delphicrypto.org";
+export const footer = `<footer><div class="wrap">Delphi is run by Jeroen van de Graaf and the ZKBR research group, Department of Computer Science, UFMG (Brazil),
+based on an initial idea jointly with Arjen K. Lenstra. Contact: <a href="mailto:${CONTACT}">${CONTACT}</a>.<br>
+Answers are published with the expert's name when a round closes; email addresses never are. <a href="https://github.com/jeroenvdgraaf/delphi">Source code</a> (MIT license).</div></footer>`;

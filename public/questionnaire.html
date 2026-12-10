@@ -34,13 +34,13 @@ async function load() {
   if (!token) {
     main.innerHTML = `<h1>Questionnaire</h1>
       <p class="lead">The questionnaire is for invited experts, who receive a personal link by email.</p>
-      <p>Not invited yet? <a href="/nominate">Ask to take part</a>. Lost your link? Write to the organizers and we will send a new one.</p>`;
+      <p>Not invited yet? <a href="/nominate">Ask to take part</a>. Lost your link? Write to <a href="mailto:info@delphicrypto.org">info@delphicrypto.org</a> and we will send a new one.</p>`;
     return;
   }
   try {
     [doc, me] = await Promise.all([api("GET", "/api/questions"), api("GET", "/api/me", undefined, token)]);
   } catch (e) {
-    if (e.status === 401) { try { localStorage.removeItem("delphi-token"); } catch {} return fail("This link is no longer valid. Please ask the organizers for a new one."); }
+    if (e.status === 401) { try { localStorage.removeItem("delphi-token"); } catch {} return fail("This link is no longer valid. Please write to info@delphicrypto.org for a new one."); }
     return fail(e);
   }
   if (!me.consent) return consent();
@@ -57,7 +57,7 @@ function consent() {
       <li>Your <b>name, affiliation and profile link</b> (${esc(me.affiliation)}${me.profile_url ? ", " + esc(me.profile_url) : ""}) will be <b>published with your answers</b> when the round closes, so that readers can weigh them. Your email address is never published.</li>
       <li>You can answer as few or as many questions as you like, revise them, and come back later with the same link while the round is open. Every version of an answer is kept with its date, and the published data includes this history.</li>
       <li>Results of a round are shown only after it closes, so that answers are not influenced by others during the round.</li>
-      <li>You may ask us at any time to correct your name or affiliation, or to withdraw your answers from future publications.</li>
+      <li>You may ask us at any time (info@delphicrypto.org) to correct your name or affiliation, or to withdraw your answers from future publications.</li>
     </ul>
     <label style="display:flex;gap:10px;font-weight:400"><input type="checkbox" id="agree"> I agree that my answers are published with my name, affiliation and profile link.</label>
     <p><button class="btn" id="go" disabled>Start</button></p>

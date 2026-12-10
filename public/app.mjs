@@ -33,10 +33,12 @@ export const framesOf = (q) => (q.frames && q.frames.length ? q.frames : ["-"]);
 export const header = (active) => `
 <header class="top"><div class="wrap">
   <a class="brand" href="/">Delphi<small>assessments of cryptographic assumptions</small></a>
-  <nav>${[["/", "About"], ["/questionnaire", "Questionnaire"], ["/results", "Results"], ["/nominate", "Take part"]]
+  <nav>${[["/", "About"], ["/questions", "Questions"], ["/results", "Results"], ["/nominate", "Take part"]]
     .map(([h, t]) => `<a href="${h}"${h === active ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>
 </div></header>`;
 export const CONTACT = "info@delphicrypto.org";
+// Shown on the home and questions pages until the questionnaire opens; set to "" afterwards.
+export const OPENS = "Monday 14 December 2026";
 export const footer = `<footer><div class="wrap">Delphi is run by Jeroen van de Graaf and the ZKBR research group, Department of Computer Science, UFMG (Brazil),
 based on an initial idea jointly with Arjen K. Lenstra. Contact: <a href="mailto:${CONTACT}">${CONTACT}</a>.<br>
 Answers are published with the expert's name; email addresses never are. <a href="https://github.com/jeroenvdgraaf/delphi">Source code</a> (MIT license).</div></footer>`;

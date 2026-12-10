@@ -265,8 +265,12 @@
      ],
      "rows": [
       {
-       "id": "bn254-100",
-       "label": "BN254: below 100 bits"
+       "id": "bn254-80",
+       "label": "BN254: below 80 bits"
+      },
+      {
+       "id": "bn254-64",
+       "label": "BN254: below 64 bits"
       },
       {
        "id": "bls-120",
@@ -277,7 +281,20 @@
        "label": "BLS12-381: below 100 bits"
       }
      ],
-     "note": "The extended tower number field sieve (Kim–Barbulescu, 2016) already lowered the estimates for both curves, because a pairing maps the curve's discrete logarithm to one in the extension field F_{p^12}."
+     "note": "The extended tower number field sieve (Kim–Barbulescu, 2016) lowered the estimates for both curves, because a pairing maps the curve's discrete logarithm to one in the extension field F_{p^12}. On 6 December 2026 the Ethereum Foundation advised treating BN254 as insecure against classical attackers, without describing an attack."
+    },
+    {
+     "id": "B6",
+     "v": 1,
+     "kind": "risk",
+     "title": "Generic elliptic-curve discrete logarithm",
+     "text": "What is the risk that a classical attack on ECDL substantially faster than Pollard rho (for example, below the square root of the group order) exists, published or not, for generic prime-order curves?",
+     "frames": [
+      "now",
+      "y3",
+      "y10",
+      "y30"
+     ]
     }
    ]
   },
@@ -645,7 +662,7 @@
      "v": 1,
      "kind": "risk",
      "title": "Algebraic hash functions",
-     "text": "What is the risk that Poseidon or Poseidon2, at the parameters used in deployed zero-knowledge systems, loses 10% or more of its claimed security level?",
+     "text": "What is the risk that Poseidon2, at the parameters used in deployed zero-knowledge systems, loses 10% or more of its claimed security level?",
      "frames": [
       "now",
       "y3",

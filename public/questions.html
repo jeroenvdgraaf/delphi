@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The questions · Delphi</title>
+<meta name="description" content="The full list of Delphi questions on the strength of cryptographic assumptions.">
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="/favicon.svg">
+</head>
+<body>
+<div id="hdr"></div>
+<main class="wrap" id="main"><p class="muted">Loading…</p></main>
+<div id="ftr"></div>
+<script type="module">
+import { $, esc, api, header, footer, valueLabel, CONTACT, OPENS } from "/app.mjs";
+$("#hdr").innerHTML = header("/questions");
+$("#ftr").innerHTML = footer;
+const FR = { now: "now", y3: "3 years", y10: "10 years", y30: "30 years" };
+const KIND = { risk: "risk", threshold: "threshold", choice: "choice", compare: "scale 0–10", text: "free text" };
+
+(async () => {
+  const doc = await api("GET", "/api/questions");
+  const n = doc.sections.reduce((a, s) => a + s.questions.length, 0);
+  const out = [`<h1>The questions</h1>
+  <p class="lead">${n} questions in ${doc.sections.length} sections. Experts choose the sections they know, and every question is optional.</p>
+  ${OPENS ? `<div class="msg ok">Delphi opens on ${OPENS}. Until then the questions are open for comment: write to <a href="mailto:${CONTACT}">${CONTACT}</a>, quoting the question number (for example C7).</div>` : ""}
+  <div class="card"><h3>How the questions are answered</h3>
+    <p><b>Risk:</b> a probability on a nine-step scale: ${doc.risk.map((r) => `${r.p} (${r.words})`).join(", ")}, or <i>no opinion</i>.</p>
+    <p><b>Threshold:</b> the smallest parameter (a bit length or security level) the expert considers safe; ∞ means no value is safe.</p>
+    <p><b>Time frames:</b> most questions are answered for <i>now</i>, <i>within 3 years</i>, <i>within 10 years</i> and <i>within 30 years</i>. <i>Now</i> means that a well-funded actor can already do it, without having published it; the other time frames are cumulative.</p>
+    <p><b>Quantum computers:</b> experts who give question A2 a risk of ${esc(doc.risk.find((r) => r.v === doc.quantumTrigger.atLeast).p)} or more in some time frame also answer the questions marked <span class="tag-q">+ quantum</span> for an attacker with a quantum computer.</p>
+    <p><b>Loses 10%:</b> the cost of the best attack drops by at least 10% of the claimed security level in bits, for example from 128 to 115 bits or fewer.</p>
+  </div>`];
+  out.push(`<p class="small">Sections: ${doc.sections.map((s) => `<a href="#${s.id}">${s.id}. ${esc(s.title)}</a>`).join(" · ")}</p>`);
+  for (const s of doc.sections) {
+    out.push(`<section class="sec" id="${s.id}"><h2>${s.id}. ${esc(s.title)}</h2>${s.intro ? `<p>${esc(s.intro)}</p>` : ""}`);
+    for (const q of s.questions) {
+      const meta = [KIND[q.kind]];
+      if (q.frames) meta.push(q.frames.map((f) => FR[f]).join(" · "));
+      if (q.kind === "threshold" || q.kind === "choice") meta.push("options: " + q.options.map((o) => valueLabel(doc, q, o).replace(" (no value is safe)", "")).join(", "));
+      out.push(`<div class="q" id="${q.id}"><h3><span class="qid">${q.id}</span>${esc(q.title)}${q.quantum ? ` <span class="tag-q">+ quantum</span>` : ""}</h3>
+        <p>${esc(q.text)}</p>
+        ${q.rows ? `<ul class="small">${q.rows.map((r) => `<li>${esc(r.label)}</li>`).join("")}</ul>` : ""}
+        ${q.note ? `<p class="note">${esc(q.note)}</p>` : ""}
+        <p class="small muted" style="margin:8px 0 0">${esc(meta.join(" — "))}</p></div>`);
+    }
+    out.push(`<p class="small muted">After each section: the expert's expertise in the area, confidence in the answers, and a comment box (also for conflicts of interest).</p></section>`);
+  }
+  $("#main").innerHTML = out.join("");
+  if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+})();
+</script>
+</body>
+</html>

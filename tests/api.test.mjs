@@ -21,7 +21,7 @@ function setup() {
 
 test("questionnaire file is consistent", () => {
   const ix = index(Q);
-  assert.equal(ix.qs.size, 36);
+  assert.equal(ix.qs.size, 37);
   for (const q of ix.qs.values()) {
     assert.ok(["risk", "threshold", "choice", "compare", "text"].includes(q.kind), q.id);
     if (["threshold", "choice"].includes(q.kind)) assert.ok(q.options.length >= 2, q.id);

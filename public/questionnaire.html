@@ -54,9 +54,9 @@ function consent() {
   <div class="card">
     <h3>Before you start</h3>
     <ul>
-      <li>Your <b>name, affiliation and profile link</b> (${esc(me.affiliation)}${me.profile_url ? ", " + esc(me.profile_url) : ""}) will be <b>published with your answers</b> when the round closes, so that readers can weigh them. Your email address is never published.</li>
-      <li>You can answer as few or as many questions as you like, revise them, and come back later with the same link while the round is open. Every version of an answer is kept with its date, and the published data includes this history.</li>
-      <li>Results of a round are shown only after it closes, so that answers are not influenced by others during the round.</li>
+      <li>Your <b>name, affiliation and profile link</b> (${esc(me.affiliation)}${me.profile_url ? ", " + esc(me.profile_url) : ""}) are <b>published with your answers</b>, so that readers can weigh them. Your email address is never published.</li>
+      <li>You can answer as few or as many questions as you like, revise them, and come back later with the same link. Every version of an answer is kept with its date, and the published data includes this history.</li>
+      <li>Answers appear on the public <a href="/results" target="_blank">results page</a> as soon as they are given, including yours.</li>
       <li>You may ask us at any time (info@delphicrypto.org) to correct your name or affiliation, or to withdraw your answers from future publications.</li>
     </ul>
     <label style="display:flex;gap:10px;font-weight:400"><input type="checkbox" id="agree"> I agree that my answers are published with my name, affiliation and profile link.</label>
@@ -70,10 +70,10 @@ const answered = () => new Map(me.answers.map((a) => [[a.qid, a.row, a.variant, 
 
 function render() {
   const open = me.round.status === "open";
-  const state = { draft: "This round has not opened yet: you can look at the questions, but answers can be given only once it opens.", closed: `This round is closed. <a href="/results">See the results</a>.` }[me.round.status];
+  const state = { draft: "The questionnaire has not opened yet: you can look at the questions, but answers can be given only once it opens.", closed: `The questionnaire is closed for now. <a href="/results">See the results</a>.` }[me.round.status];
   const counts = {};
   for (const a of me.answers) counts[a.qid[0]] = (counts[a.qid[0]] || new Set()).add(a.qid);
-  main.innerHTML = `<h1>Questionnaire, round ${me.round.round}</h1>
+  main.innerHTML = `<h1>Questionnaire</h1>
   <p class="lead">${esc(me.name)} · ${esc(me.affiliation)}</p>
   ${state ? `<div class="msg ${open ? "ok" : "err"}">${state}</div>` : ""}
   <details class="card"${me.answers.length ? "" : " open"}><summary><b>How to answer</b></summary>

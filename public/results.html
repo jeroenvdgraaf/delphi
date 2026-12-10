@@ -23,22 +23,17 @@ const params = new URLSearchParams(location.search);
 
 (async () => {
   try {
-    const cur = await api("GET", "/api/round");
-    const round = +params.get("round") || (cur.status === "closed" ? cur.round : cur.round - 1);
-    if (round < 1) {
-      main.innerHTML = `<h1>Results</h1><p class="lead">Round ${cur.round} is ${cur.status === "open" ? "under way" : "being prepared"}. Results are published here when it closes, so that answers are not influenced by others during the round.</p>`;
-      return;
-    }
-    const [doc, res] = await Promise.all([api("GET", "/api/questions"), api("GET", "/api/results?round=" + round)]);
-    if (res.hidden) { main.innerHTML = `<h1>Results</h1><p class="lead">Results of round ${round} are published when it closes.</p>`; return; }
+    const round = 1;
+    const [doc, res] = await Promise.all([api("GET", "/api/questions"), api("GET", "/api/results")]);
+    if (!res.experts) { main.innerHTML = `<h1>Results</h1><p class="lead">No answers yet. Answers appear here as soon as experts give them.</p>`; return; }
     render(doc, res, round);
   } catch (e) { main.innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
 })();
 
 function render(doc, res, round) {
-  const out = [`<h1>Results, round ${round}</h1>
-    <p class="lead">${res.experts} ${res.experts === 1 ? "expert" : "experts"} answered. Each bar shows how many experts chose each value, per time frame.</p>
-    <p><a class="btn ghost small" href="/api/export.csv?round=${round}">Download CSV</a> <a class="btn ghost small" href="/api/export.json?round=${round}">Download JSON</a> <span class="small muted">The JSON file includes every expert's name, affiliation, answers and their revision history.</span></p>`];
+  const out = [`<h1>Results</h1>
+    <p class="lead">${res.experts} ${res.experts === 1 ? "expert has" : "experts have"} answered so far. Each bar shows how many experts chose each value, per time frame.</p>
+    <p><a class="btn ghost small" href="/api/export.csv">Download CSV</a> <a class="btn ghost small" href="/api/export.json">Download JSON</a> <span class="small muted">The JSON file includes every expert's name, affiliation, answers and their revision history.</span></p>`];
   for (const s of doc.sections) {
     out.push(`<section class="sec"><h2>${s.id}. ${esc(s.title)}</h2>`);
     for (const q of s.questions) {

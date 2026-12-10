@@ -1,3 +1,5 @@
+// Live results: answers are public as soon as they are given. Internally a "round" table remains,
+// with one round, so that a later edition can be added; the pages never mention rounds.
 // Delphi on Cloudflare: static pages (public/) and /api/*, served by one Durable Object (SQLite) named "main".
 // Secrets: ADMIN_KEY (wrangler secret put ADMIN_KEY). Experts sign in with a personal link (#t=<token>);
 // only the SHA-256 of each token is stored.
@@ -136,7 +138,7 @@ export class Delphi {
 
   answer(me, body) {
     const r = this.round();
-    if (r.status !== "open") return err("the round is not open", 409);
+    if (r.status !== "open") return err("the questionnaire is not open", 409);
     if (!me.consent_at) return err("consent required", 403);
     const ix = IX[r.round];
     const cells = Array.isArray(body.cells) ? body.cells : null;
@@ -159,7 +161,7 @@ export class Delphi {
 
   section(me, body) {
     const r = this.round();
-    if (r.status !== "open") return err("the round is not open", 409);
+    if (r.status !== "open") return err("the questionnaire is not open", 409);
     if (!me.consent_at) return err("consent required", 403);
     const doc = ROUNDS[r.round];
     const s = str(body.section, 4);
@@ -187,8 +189,7 @@ export class Delphi {
   visible(round, admin) {
     const r = this.sql("SELECT * FROM rounds WHERE round = ?", round)[0];
     if (!r || !ROUNDS[round]) throw new Error("unknown round");
-    if (!admin && r.status !== "closed") return null;
-    return r;
+    return r;   // live results: public at any time
   }
   panel(round) {
     return this.sql("SELECT DISTINCT e.id, e.name, e.affiliation, e.profile_url, e.verified_by FROM experts e JOIN answers a ON a.expert_id = e.id WHERE a.round = ? ORDER BY e.name", round);
@@ -222,7 +223,7 @@ export class Delphi {
     for (const e of this.panel(round)) for (const a of latestOf(this.answersOf(e.id, round)))
       rows.push([round, e.name, e.affiliation, e.verified_by, a.qid, a.qv, a.row, a.variant === "q" ? "quantum" : "classical", a.frame, a.value, a.at]);
     const csv = toCsv(["round", "name", "affiliation", "verified_by", "question", "question_version", "row", "computer", "time_frame", "value", "answered_at"], rows);
-    return new Response(csv, { headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="delphi-round${round}.csv"`, "cache-control": "no-store" } });
+    return new Response(csv, { headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="delphi.csv"`, "cache-control": "no-store" } });
   }
 
   // ---- administration
@@ -269,10 +270,8 @@ export class Delphi {
         const r = this.round();
         if (b.action === "open" && r.status === "draft") this.sql("UPDATE rounds SET status = 'open', opened_at = ? WHERE round = ?", now(), r.round);
         else if (b.action === "close" && r.status === "open") this.sql("UPDATE rounds SET status = 'closed', closed_at = ? WHERE round = ?", now(), r.round);
-        else if (b.action === "next" && r.status === "closed") {
-          if (!ROUNDS[r.round + 1]) return err("no questionnaire for round " + (r.round + 1) + " yet (questions/round" + (r.round + 1) + ".json)");
-          this.sql("INSERT INTO rounds (round, status) VALUES (?, 'draft')", r.round + 1);
-        } else return err("cannot " + b.action + " a round that is " + r.status);
+        else if (b.action === "open" && r.status === "closed") this.sql("UPDATE rounds SET status = 'open', closed_at = NULL WHERE round = ?", r.round);
+        else return err("cannot " + b.action + " a questionnaire that is " + r.status);
         return json(this.round());
       }
       case "GET results": return this.results(+url.searchParams.get("round") || this.round().round, true);

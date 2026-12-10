@@ -7,9 +7,10 @@ Background: J. van de Graaf and A. K. Lenstra, *Delphi: sharing assessments of c
 - `questions/round1.json`: the questionnaire (36 questions in sections A–G). A question's wording must not change once a round is open: add a new id or raise `v` instead.
 - `src/index.js`: the Cloudflare Worker and one Durable Object (SQLite) with experts, requests to take part, answers (append-only, every revision kept), section self-assessments and rounds.
 - `src/core.mjs`: validation, the quantum-rows rule, warnings for decreasing answers, tallies, CSV.
+- Results are live: public as soon as answers are given.
 - `public/`: About, Questionnaire (personal link `#t=…`), Results, Take part, Administration (`/admin`).
 
-Results and exports (`/api/export.json`, `/api/export.csv`) are public only for closed rounds, and never contain email addresses.
+Exports (`/api/export.json`, `/api/export.csv`) never contain email addresses.
 
 ## Run locally
 

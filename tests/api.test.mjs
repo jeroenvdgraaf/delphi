@@ -76,7 +76,7 @@ test("invite, consent, answer, revise, clear", async () => {
   assert.equal((await call("POST", "/api/section", { section: "A", expertise: "guru" }, t)).status, 400);
 });
 
-test("results stay hidden until the round closes; exports have no emails", async () => {
+test("live results, exports without emails, closing and reopening", async () => {
   const { call, admin } = setup();
   await admin("POST", "round", { action: "open" });
   const tokens = [];
@@ -86,12 +86,6 @@ test("results stay hidden until the round closes; exports have no emails", async
     await call("POST", "/api/consent", { agree: true }, body.token);
     await call("POST", "/api/answers", { cells: [{ qid: "A3", row: "-", variant: "c", frame: "y10", value: v }, { qid: "G3", row: "-", variant: "c", frame: "-", value: n + " says: \"hi\", ok" }] }, body.token);
   }
-  assert.equal((await call("GET", "/api/results")).body.hidden, true);
-  assert.equal((await call("GET", "/api/export.csv")).status, 403);
-  assert.equal((await admin("GET", "results")).body.tally["A3|-|c|y10"]["0.1"], 2);
-
-  await admin("POST", "round", { action: "close" });
-  assert.equal((await call("POST", "/api/answers", { cells: [{ qid: "A3", row: "-", variant: "c", frame: "y3", value: "0.1" }] }, tokens[0])).status, 409);
   const res = (await call("GET", "/api/results")).body;
   assert.equal(res.experts, 3);
   assert.deepEqual(res.tally["A3|-|c|y10"], { "0.1": 2, "0.9": 1 });
@@ -105,6 +99,12 @@ test("results stay hidden until the round closes; exports have no emails", async
   assert.ok(csv.includes('"Uni, Dept"'));
   assert.ok(csv.includes('"Alice says: ""hi"", ok"'));
   assert.equal(csv.trim().split("\r\n").length, 1 + 6);
+
+  await admin("POST", "round", { action: "close" });
+  assert.equal((await call("POST", "/api/answers", { cells: [{ qid: "A3", row: "-", variant: "c", frame: "y3", value: "0.1" }] }, tokens[0])).status, 409);
+  assert.equal((await call("GET", "/api/results")).body.experts, 3);
+  await admin("POST", "round", { action: "open" });
+  assert.equal((await call("POST", "/api/answers", { cells: [{ qid: "A3", row: "-", variant: "c", frame: "y3", value: "0.1" }] }, tokens[0])).status, 200);
 });
 
 test("nominations: validation, approval, rejection, relink, revoke", async () => {

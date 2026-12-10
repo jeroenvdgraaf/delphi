@@ -30,10 +30,10 @@ async function show(notice = "") {
   try { st = await api("GET", "/api/admin/state", undefined, key); }
   catch (e) { sessionStorage.removeItem("delphi-admin"); return login(`<div class="msg err">${esc(e.message)}</div>`); }
   const r = st.round;
-  const next = { draft: ["open", "Open round " + r.round], open: ["close", "Close round " + r.round], closed: ["next", "Prepare round " + (r.round + 1)] }[r.status];
+  const next = { draft: ["open", "Open the questionnaire"], open: ["close", "Close the questionnaire"], closed: ["open", "Reopen the questionnaire"] }[r.status];
   const pend = st.nominations.filter((n) => n.status === "pending");
   main.innerHTML = `<h1>Administration</h1>${notice}
-  <div class="card"><h3>Round ${r.round}: ${r.status}</h3>
+  <div class="card"><h3>Questionnaire: ${{ draft: "not yet open", open: "open for answers", closed: "closed" }[r.status]}</h3>
     <p class="small muted">${r.opened_at ? "Opened " + r.opened_at.slice(0, 16).replace("T", " ") : ""}${r.closed_at ? " · closed " + r.closed_at.slice(0, 16).replace("T", " ") : ""}</p>
     <button class="btn" id="round" data-a="${next[0]}">${next[1]}</button>
     <a class="btn ghost" id="csv" href="#">Download CSV</a> <a class="btn ghost" id="json" href="#">Download JSON</a></div>
@@ -64,13 +64,13 @@ async function show(notice = "") {
 
   $("#round").onclick = async (e) => {
     const a = e.target.dataset.a;
-    if (!confirmInline(e.target, a === "close" ? "Close the round? Results become public." : a === "open" ? "Open the round for answers?" : "Prepare the next round?")) return;
+    if (!confirmInline(e.target, a === "close" ? "Stop accepting answers?" : "Accept answers?")) return;
     try { await api("POST", "/api/admin/round", { action: a }, key); show(); } catch (err) { show(`<div class="msg err">${esc(err.message)}</div>`); }
   };
   for (const [id, ext] of [["#csv", "csv"], ["#json", "json"]]) $(id).onclick = async (e) => {
     e.preventDefault();
-    const res = await fetch(`/api/admin/export.${ext}?round=${r.round}`, { headers: { authorization: "Bearer " + key } });
-    const a = document.createElement("a"); a.href = URL.createObjectURL(await res.blob()); a.download = `delphi-round${r.round}.${ext}`; a.click();
+    const res = await fetch(`/api/admin/export.${ext}`, { headers: { authorization: "Bearer " + key } });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(await res.blob()); a.download = `delphi.${ext}`; a.click();
   };
   $("#inv").onsubmit = async (e) => {
     e.preventDefault();
@@ -116,7 +116,7 @@ function invitation(name, l) {
 
 We would like to invite you to take part in Delphi, a survey of expert opinion on the strength of the assumptions behind cryptography: classical and post-quantum public key, symmetric ciphers, hash functions, blockchains and zero knowledge.
 
-All questions are optional: you can choose the sections you know and skip any question. Your answers are published with your name and affiliation when the round closes; your email address is not.
+All questions are optional: you can choose the sections you know and skip any question. Your answers are published with your name and affiliation as soon as you give them, and you can revise them at any time; your email address is never published.
 
 Your personal link (please do not share it):
 ${l}

@@ -32,6 +32,8 @@ const KIND = { risk: "risk", threshold: "threshold", choice: "choice", compare: 
     <p><b>Quantum computers:</b> experts who give question A2 a risk of ${esc(doc.risk.find((r) => r.v === doc.quantumTrigger.atLeast).p)} or more in some time frame also answer the questions marked <span class="tag-q">+ quantum</span> for an attacker with a quantum computer.</p>
     <p><b>Loses 10%:</b> the cost of the best attack drops by at least 10% of the claimed security level in bits, for example from 128 to 115 bits or fewer.</p>
   </div>`];
+  const open = OPENS ? doc.sections.flatMap((s) => s.questions.filter((x) => x.open)) : [];
+  if (open.length) out.push(`<div class="openlist"><b>Open for comment:</b> ${open.map((x) => `<a href="#${x.id}">${x.id}</a>`).join(" · ")}</div>`);
   out.push(`<p class="small">Sections: ${doc.sections.map((s) => `<a href="#${s.id}">${s.id}. ${esc(s.title)}</a>`).join(" · ")}</p>`);
   for (const s of doc.sections) {
     out.push(`<section class="sec" id="${s.id}"><h2>${s.id}. ${esc(s.title)}</h2>${s.intro ? `<p>${esc(s.intro)}</p>` : ""}`);
@@ -43,7 +45,8 @@ const KIND = { risk: "risk", threshold: "threshold", choice: "choice", compare: 
         <p>${esc(q.text)}</p>
         ${q.rows ? `<ul class="small">${q.rows.map((r) => `<li>${esc(r.label)}</li>`).join("")}</ul>` : ""}
         ${q.note ? `<p class="note">${esc(q.note)}</p>` : ""}
-        <p class="small muted" style="margin:8px 0 0">${esc(meta.join(" — "))}</p></div>`);
+        <p class="small muted" style="margin:8px 0 0">${esc(meta.join(" — "))}</p>
+        ${OPENS && q.open ? `<div class="openq"><b>Open for comment.</b> ${esc(q.open)} <a href="mailto:${CONTACT}?subject=${encodeURIComponent("Delphi " + q.id)}">Comment on ${q.id}</a></div>` : ""}</div>`);
     }
     out.push(`<p class="small muted">After each section: the expert's expertise in the area, confidence in the answers, and a comment box (also for conflicts of interest).</p></section>`);
   }

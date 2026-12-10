@@ -137,7 +137,8 @@
       "y3",
       "y10",
       "y30"
-     ]
+     ],
+     "open": "How should \"mainly by AI\" be defined?"
     }
    ]
   },
@@ -281,7 +282,8 @@
        "label": "BLS12-381: below 100 bits"
       }
      ],
-     "note": "The extended tower number field sieve (Kim–Barbulescu, 2016) lowered the estimates for both curves, because a pairing maps the curve's discrete logarithm to one in the extension field F_{p^12}. On 6 December 2026 the Ethereum Foundation advised treating BN254 as insecure against classical attackers, without describing an attack."
+     "note": "The extended tower number field sieve (Kim–Barbulescu, 2016) lowered the estimates for both curves, because a pairing maps the curve's discrete logarithm to one in the extension field F_{p^12}. On 6 December 2026 the Ethereum Foundation advised treating BN254 as insecure against classical attackers, without describing an attack.",
+     "open": "Given the Ethereum Foundation's warning of 6 December, are these the right thresholds?"
     },
     {
      "id": "B6",
@@ -294,7 +296,8 @@
       "y3",
       "y10",
       "y30"
-     ]
+     ],
+     "open": "Is \"substantially faster than Pollard rho\" well phrased?"
     }
    ]
   },
@@ -465,7 +468,8 @@
       "y3",
       "y10",
       "y30"
-     ]
+     ],
+     "open": "Is this the right event to ask about?"
     },
     {
      "id": "C8",
@@ -501,7 +505,8 @@
        "label": "Risk that the quantum exponent drops to 0.23 or below"
       }
      ],
-     "note": "A 2026 preprint shows that any further improvement of the matrix-multiplication exponent below ω = 9/4 would lower the classical exponent."
+     "note": "A 2026 preprint shows that any further improvement of the matrix-multiplication exponent below ω = 9/4 would lower the classical exponent.",
+     "open": "Are 0.26 and 0.23 sensible thresholds? Should memory-limited sieving be a separate row?"
     },
     {
      "id": "C10",
@@ -669,7 +674,8 @@
       "y10",
       "y30"
      ],
-     "quantum": true
+     "quantum": true,
+     "open": "Is \"10% of the claimed level\" meaningful when deployed instances differ?"
     }
    ]
   },
@@ -689,7 +695,8 @@
       "y3",
       "y10",
       "y30"
-     ]
+     ],
+     "open": "Are F1–F4 the zero-knowledge assumptions practitioners actually worry about?"
     },
     {
      "id": "F2",
@@ -702,7 +709,8 @@
       "y3",
       "y10",
       "y30"
-     ]
+     ],
+     "open": "Are F1–F4 the zero-knowledge assumptions practitioners actually worry about?"
     },
     {
      "id": "F3",
@@ -715,7 +723,8 @@
       "y3",
       "y10",
       "y30"
-     ]
+     ],
+     "open": "Are F1–F4 the zero-knowledge assumptions practitioners actually worry about?"
     },
     {
      "id": "F4",
@@ -728,7 +737,8 @@
       "y3",
       "y10",
       "y30"
-     ]
+     ],
+     "open": "Are F1–F4 the zero-knowledge assumptions practitioners actually worry about?"
     },
     {
      "id": "F5",

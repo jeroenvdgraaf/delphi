@@ -645,7 +645,7 @@
      "v": 1,
      "kind": "risk",
      "title": "Algebraic hash functions",
-     "text": "What is the risk that Poseidon or Poseidon2, at the parameters used in deployed zero-knowledge systems, loses 10% or more of its claimed security level?",
+     "text": "What is the risk that Poseidon2, at the parameters used in deployed zero-knowledge systems, loses 10% or more of its claimed security level?",
      "frames": [
       "now",
       "y3",

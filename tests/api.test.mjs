@@ -54,19 +54,21 @@ test("invite, consent, answer, revise, clear", async () => {
   await call("POST", "/api/consent", { agree: true }, t);
 
   const cell = (qid, frame, value, row = "-", variant = "c") => ({ qid, row, variant, frame, value });
-  let r = await call("POST", "/api/answers", { cells: [cell("A1", "now", "128"), cell("A1", "y30", "112"), cell("A2", "y10", "0.01")] }, t);
+  let r = await call("POST", "/api/answers", { cells: [cell("A1", "now", "128"), cell("A1", "y30", "112"), cell("A2", "y10", "0.01", "state")] }, t);
   assert.equal(r.status, 200, JSON.stringify(r.body));
   assert.equal(r.body.answers.length, 3);
   assert.equal(r.body.quantum, false);
   assert.deepEqual(r.body.warnings, ["A1|-|c"]);           // 128 now, 112 in 30 years: decreasing
 
-  r = await call("POST", "/api/answers", { cells: [cell("A2", "y30", "0.25"), cell("A1", "y30", "")] }, t);
+  r = await call("POST", "/api/answers", { cells: [cell("A2", "y30", "0.5", "public")] }, t);
+  assert.equal(r.body.quantum, false);                     // only the state-actor row turns the CRQC rows on
+  r = await call("POST", "/api/answers", { cells: [cell("A2", "y30", "0.25", "state"), cell("A2", "y30", "", "public"), cell("A1", "y30", "")] }, t);
   assert.equal(r.body.quantum, true);
   assert.deepEqual(r.body.warnings, []);
   assert.equal(r.body.answers.length, 3);                   // A1 now, A2 y10, A2 y30
 
   // invalid cells and values are refused
-  for (const bad of [cell("A1", "now", "100"), cell("A9", "now", "128"), cell("A2", "now", "0.5"), cell("B4", "now", "0.5", "nope"), cell("A1", "now", "128", "-", "q"), cell("B1", "now", "2048", "-", "x")])
+  for (const bad of [cell("A1", "now", "100"), cell("A9", "now", "128"), cell("A2", "now", "0.5", "nope"), cell("B4", "now", "0.5", "nope"), cell("A1", "now", "128", "-", "q"), cell("B1", "now", "2048", "-", "x")])
     assert.equal((await call("POST", "/api/answers", { cells: [bad] }, t)).status, 400, JSON.stringify(bad));
   assert.equal((await call("POST", "/api/answers", { cells: [cell("B1", "now", "inf", "-", "q"), cell("C1", "y3", "none", "768", "q"), cell("E1", "-", "7"), cell("G3", "-", "More on isogenies."), cell("C10", "y10", "hybrid")] }, t)).status, 200);
 

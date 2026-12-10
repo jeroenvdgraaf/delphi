@@ -82,7 +82,7 @@ function render() {
     <table class="scale"><tr><th>Probability</th><th>Odds</th><th></th></tr>${doc.risk.map((r) => `<tr><td>${r.p}</td><td>${r.odds}</td><td>${r.words}</td></tr>`).join("")}</table>
     <p><b>Threshold</b> answers ask for the smallest safe parameter; ∞ means no value is safe.</p>
     <p><b>Time frames.</b> <i>Now</i> means: a well-funded actor can already do it, without having published it. Rumors and unpublished results are exactly what the <i>now</i> column is for. The other columns are cumulative ("within 10 years" includes the first 3), so answers should not go down from left to right; you will see a warning if they do.</p>
-    <p><b>Quantum computers.</b> If you give question A2 a risk of ${esc(doc.risk.find((r) => r.v === doc.quantumTrigger.atLeast).p)} or more in any time frame, later questions also show a row for an attacker with a quantum computer.</p>
+    <p><b>Quantum computers.</b> If you give question A2 (a CRQC available to a state actor) a risk of ${esc(doc.risk.find((r) => r.v === doc.quantumTrigger.atLeast).p)} or more in any time frame, later questions also show a row for an attacker with a cryptographically relevant quantum computer (CRQC).</p>
   </details>
   <h2>Choose your sections</h2>
   <div class="sections">${doc.sections.map((s) => `<label><input type="checkbox" value="${s.id}"${chosen.includes(s.id) ? " checked" : ""}>
@@ -134,7 +134,7 @@ function question(q, vals, dis) {
     const cells = [];
     cells.push(`<div class="head"></div>` + frames.map((f) => `<div class="head">${f === "-" ? "" : esc(doc.frames[f])}</div>`).join(""));
     for (const r of rowsOf(q)) for (const v of variants) {
-      const tag = variants.length > 1 ? `<span class="tag" style="${v === "c" ? "background:#5b6474" : ""}">${v === "q" ? "quantum" : "classical"}</span>` : "";
+      const tag = variants.length > 1 ? `<span class="tag" style="${v === "c" ? "background:#5b6474" : ""}">${v === "q" ? "with CRQC" : "classical"}</span>` : "";
       cells.push(`<div class="rowlabel">${esc(r.label)}${tag}</div>`);
       for (const f of frames) {
         const key = [q.id, r.id, v, f].join("|");
@@ -171,7 +171,7 @@ async function flush() {
     me = await api("POST", "/api/answers", { cells }, token);
     if (me.quantum !== before) {
       const y = scrollY; renderSections(); scrollTo(0, y);
-      status(me.quantum ? "Saved. Quantum rows are now shown in the later questions." : "Saved. Quantum rows are now hidden.");
+      status(me.quantum ? "Saved. Rows for an attacker with a CRQC are now shown in the later questions." : "Saved. Rows for an attacker with a CRQC are now hidden.");
     } else {
       if (me.warnings.join() !== warnBefore) refreshWarnings();
       status("All answers saved.");

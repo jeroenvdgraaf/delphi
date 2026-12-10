@@ -1,0 +1,12 @@
+// Delphi on Cloudflare Workers: static pages (public/) and /api/* (src/index.js, one Durable Object with SQLite).
+// Deploy: npx wrangler deploy. Secret: npx wrangler secret put ADMIN_KEY
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "delphi",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-18",
+  "observability": { "enabled": true },
+  "durable_objects": { "bindings": [{ "name": "DELPHI", "class_name": "Delphi" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Delphi"] }],
+  "assets": { "directory": "public", "binding": "ASSETS", "run_worker_first": ["/api/*"], "html_handling": "auto-trailing-slash" }
+}

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administration · Delphi</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="/favicon.svg">
+</head>
+<body>
+<div id="hdr"></div>
+<main class="wrap" id="main"></main>
+<script type="module">
+import { $, esc, api, header } from "/app.mjs";
+$("#hdr").innerHTML = header("");
+const main = $("#main");
+let key = sessionStorage.getItem("delphi-admin") || "";
+const link = (t) => location.origin + "/questionnaire#t=" + t;
+
+function login(msg = "") {
+  main.innerHTML = `<h1>Administration</h1>${msg}<form class="card" id="f" style="max-width:420px">
+    <label for="k">Administrator key</label><input type="password" id="k" autocomplete="current-password">
+    <p><button class="btn">Sign in</button></p></form>`;
+  $("#f").onsubmit = (e) => { e.preventDefault(); key = $("#k").value; sessionStorage.setItem("delphi-admin", key); show(); };
+}
+
+async function show(notice = "") {
+  let st;
+  try { st = await api("GET", "/api/admin/state", undefined, key); }
+  catch (e) { sessionStorage.removeItem("delphi-admin"); return login(`<div class="msg err">${esc(e.message)}</div>`); }
+  const r = st.round;
+  const next = { draft: ["open", "Open round " + r.round], open: ["close", "Close round " + r.round], closed: ["next", "Prepare round " + (r.round + 1)] }[r.status];
+  const pend = st.nominations.filter((n) => n.status === "pending");
+  main.innerHTML = `<h1>Administration</h1>${notice}
+  <div class="card"><h3>Round ${r.round}: ${r.status}</h3>
+    <p class="small muted">${r.opened_at ? "Opened " + r.opened_at.slice(0, 16).replace("T", " ") : ""}${r.closed_at ? " · closed " + r.closed_at.slice(0, 16).replace("T", " ") : ""}</p>
+    <button class="btn" id="round" data-a="${next[0]}">${next[1]}</button>
+    <a class="btn ghost" id="csv" href="#">Download CSV</a> <a class="btn ghost" id="json" href="#">Download JSON</a></div>
+
+  <h2>Invite an expert</h2>
+  <form class="card" id="inv">
+    <div class="pair" style="display:grid;grid-template-columns:1fr 1fr;gap:0 16px">
+      <div><label>Name</label><input type="text" name="name" required></div>
+      <div><label>Affiliation</label><input type="text" name="affiliation" required></div>
+      <div><label>Email (as on their publications)</label><input type="email" name="email" required></div>
+      <div><label>Profile link (optional)</label><input type="url" name="profile_url" placeholder="https://dblp.org/…"></div>
+    </div>
+    <p><button class="btn">Create personal link</button></p>
+  </form>
+
+  <h2>Requests to take part (${pend.length} pending)</h2>
+  ${pend.length ? `<table class="data"><tr><th>Name</th><th>Affiliation</th><th>Email</th><th>Publications</th><th>Note</th><th></th></tr>${pend.map((n) => `<tr>
+    <td>${esc(n.name)}</td><td>${esc(n.affiliation)}</td><td>${esc(n.email)}</td><td><a href="${esc(n.profile_url)}" rel="noopener noreferrer" target="_blank">link</a></td><td class="small">${esc(n.note)}</td>
+    <td style="white-space:nowrap"><button class="btn small" data-nom="${n.id}" data-a="approve">Approve</button> <button class="btn small ghost" data-nom="${n.id}" data-a="reject">Reject</button></td></tr>`).join("")}</table>`
+    : `<p class="muted">None.</p>`}
+  <p class="small muted">Before approving, check that the email address appears on the person's publications or homepage.</p>
+
+  <h2>Experts (${st.experts.length})</h2>
+  <table class="data"><tr><th>Name</th><th>Affiliation</th><th>Email</th><th>How</th><th>Status</th><th>Questions answered</th><th>Last answer</th><th></th></tr>
+  ${st.experts.map((e) => `<tr><td>${e.profile_url ? `<a href="${esc(e.profile_url)}" rel="noopener noreferrer" target="_blank">${esc(e.name)}</a>` : esc(e.name)}</td><td>${esc(e.affiliation)}</td><td>${esc(e.email)}</td>
+    <td>${esc(e.verified_by)}</td><td>${e.status === "invited" ? "link sent, not started" : esc(e.status)}</td><td>${e.questions}</td><td class="small">${e.last ? esc(e.last.slice(0, 16).replace("T", " ")) : ""}</td>
+    <td style="white-space:nowrap"><button class="btn small ghost" data-relink="${e.id}">New link</button>${e.status !== "revoked" ? ` <button class="btn small ghost" data-revoke="${e.id}">Revoke</button>` : ""}</td></tr>`).join("")}</table>`;
+
+  $("#round").onclick = async (e) => {
+    const a = e.target.dataset.a;
+    if (!confirmInline(e.target, a === "close" ? "Close the round? Results become public." : a === "open" ? "Open the round for answers?" : "Prepare the next round?")) return;
+    try { await api("POST", "/api/admin/round", { action: a }, key); show(); } catch (err) { show(`<div class="msg err">${esc(err.message)}</div>`); }
+  };
+  for (const [id, ext] of [["#csv", "csv"], ["#json", "json"]]) $(id).onclick = async (e) => {
+    e.preventDefault();
+    const res = await fetch(`/api/admin/export.${ext}?round=${r.round}`, { headers: { authorization: "Bearer " + key } });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(await res.blob()); a.download = `delphi-round${r.round}.${ext}`; a.click();
+  };
+  $("#inv").onsubmit = async (e) => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target));
+    try { const o = await api("POST", "/api/admin/invite", f, key); show(linkBox(f.name, f.email, o.token)); }
+    catch (err) { show(`<div class="msg err">${esc(err.message)}</div>`); }
+  };
+  for (const b of main.querySelectorAll("[data-nom]")) b.onclick = async () => {
+    try {
+      const o = await api("POST", "/api/admin/nomination", { id: +b.dataset.nom, action: b.dataset.a }, key);
+      const n = st.nominations.find((x) => x.id === +b.dataset.nom);
+      show(o.token ? linkBox(n.name, n.email, o.token) : `<div class="msg ok">Request rejected.</div>`);
+    } catch (err) { show(`<div class="msg err">${esc(err.message)}</div>`); }
+  };
+  for (const b of main.querySelectorAll("[data-relink]")) b.onclick = async () => {
+    if (!confirmInline(b, "The old link stops working. Continue?")) return;
+    const e = st.experts.find((x) => x.id === +b.dataset.relink);
+    try { const o = await api("POST", "/api/admin/relink", { id: e.id }, key); show(linkBox(e.name, e.email, o.token)); } catch (err) { show(`<div class="msg err">${esc(err.message)}</div>`); }
+  };
+  for (const b of main.querySelectorAll("[data-revoke]")) b.onclick = async () => {
+    if (!confirmInline(b, "Revoke this expert's link?")) return;
+    await api("POST", "/api/admin/revoke", { id: +b.dataset.revoke }, key); show();
+  };
+}
+
+// Two clicks instead of a browser dialog: the first click arms the button.
+function confirmInline(btn, text) {
+  if (btn.dataset.armed) return true;
+  btn.dataset.armed = "1"; btn.dataset.label = btn.textContent; btn.textContent = text + " Click again.";
+  setTimeout(() => { if (btn.isConnected) { delete btn.dataset.armed; btn.textContent = btn.dataset.label; } }, 5000);
+  return false;
+}
+
+function linkBox(name, email, token) {
+  const l = link(token);
+  return `<div class="msg ok"><b>Personal link for ${esc(name)}</b> (send it to ${esc(email)}; it is shown only now):<br>
+    <input type="text" readonly value="${esc(l)}" onclick="this.select()" style="margin-top:6px">
+    <p style="margin:8px 0 0"><a class="btn small" href="mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent("Invitation: Delphi, assessments of cryptographic assumptions")}&body=${encodeURIComponent(invitation(name, l))}">Write the invitation in my email program</a></p></div>`;
+}
+
+function invitation(name, l) {
+  return `Dear ${name},
+
+We would like to invite you to take part in Delphi, a survey of expert opinion on the strength of the assumptions behind cryptography: classical and post-quantum public key, symmetric ciphers, hash functions, blockchains and zero knowledge.
+
+All questions are optional: you can choose the sections you know and skip any question. Your answers are published with your name and affiliation when the round closes; your email address is not.
+
+Your personal link (please do not share it):
+${l}
+
+With best regards,
+Jeroen van de Graaf and Arjen K. Lenstra`;
+}
+
+key ? show() : login();
+</script>
+</body>
+</html>

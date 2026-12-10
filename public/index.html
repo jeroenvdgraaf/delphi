@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delphi · assessments of cryptographic assumptions</title>
+<meta name="description" content="Delphi collects signed expert opinions on the strength of the assumptions behind cryptography, and publishes them.">
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="/favicon.svg">
+</head>
+<body>
+<div id="hdr"></div>
+<main class="wrap">
+  <h1>How strong are the assumptions behind cryptography?</h1>
+  <p class="lead">Almost all cryptography rests on assumptions: that factoring is hard, that a lattice problem resists quantum computers, that a hash function has no shortcut. Delphi asks cryptographers how much they trust each assumption, over time, and publishes the answers with their names.</p>
+  <p><a class="btn" href="/nominate">Take part</a> <a class="btn ghost" href="/results">See the results</a></p>
+
+  <h2>Why</h2>
+  <p>The move to post-quantum cryptography forces decisions now, while expert opinion on the new assumptions is far from unanimous. A single consensus view, as in the key-size recommendations of the past, no longer exists. Delphi documents the range of opinions instead, so that the people who choose and parametrize cryptosystems can see where experts agree and where they do not.</p>
+
+  <h2>How it works</h2>
+  <ul>
+    <li><b>Signed answers.</b> Experts take part under their own name; each answer is published with the expert's name, affiliation and profile link. Email addresses are never published.</li>
+    <li><b>Short, if you like.</b> All questions are optional. Experts choose the sections they know (classical and post-quantum public key, symmetric ciphers, hash functions, blockchains and zero knowledge, policy) and may skip any question.</li>
+    <li><b>Probabilities over time.</b> Most questions ask for a risk on a nine-step scale from 0.1% to 99.9%, for four time frames: now, within 3, 10 and 30 years.</li>
+    <li><b>Rounds.</b> Results are published when a round closes. In the next round experts see the group's answers and may revise their own: the Delphi method.</li>
+    <li><b>Open data.</b> All published answers can be downloaded as JSON or CSV.</li>
+  </ul>
+
+  <h2>Who can take part</h2>
+  <p>Researchers and practitioners in cryptography. Most experts are invited by name, with a personal link sent to the address on their publications. Others can <a href="/nominate">ask to take part</a>; we check the request against their publications before sending a link.</p>
+
+  <h2>Background</h2>
+  <p>Jeroen van de Graaf and Arjen K. Lenstra, <i>Delphi: sharing assessments of cryptographic assumptions</i>, IACR ePrint 2024/157.</p>
+</main>
+<div id="ftr"></div>
+<script type="module">
+import { $, header, footer } from "/app.mjs";
+$("#hdr").innerHTML = header("/");
+$("#ftr").innerHTML = footer;
+</script>
+</body>
+</html>

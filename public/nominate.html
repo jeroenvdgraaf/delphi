@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Take part · Delphi</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="/favicon.svg">
+</head>
+<body>
+<div id="hdr"></div>
+<main class="wrap" style="max-width:720px">
+  <h1>Take part</h1>
+  <p class="lead">Delphi is for researchers and practitioners in cryptography. Tell us who you are; we check your publications and send a personal link to the email address that appears on them.</p>
+  <form id="f" class="card">
+    <label for="name">Name</label><input type="text" id="name" required maxlength="120" autocomplete="name">
+    <label for="aff">Affiliation</label><input type="text" id="aff" required maxlength="200" autocomplete="organization">
+    <label for="email">Email address</label><input type="email" id="email" required maxlength="254" autocomplete="email">
+    <p class="small muted">Preferably the address on your recent papers or homepage. It is never published.</p>
+    <label for="url">Link to your publications</label><input type="url" id="url" required placeholder="https://dblp.org/… or Google Scholar, ORCID, homepage" maxlength="300">
+    <label for="note">Anything we should know (optional)</label><textarea id="note" maxlength="2000"></textarea>
+    <p class="small muted">If you take part, your name, affiliation and this link are published with your answers.</p>
+    <p><button class="btn" type="submit">Send</button></p>
+    <div id="out"></div>
+  </form>
+</main>
+<div id="ftr"></div>
+<script type="module">
+import { $, esc, api, header, footer } from "/app.mjs";
+$("#hdr").innerHTML = header("/nominate");
+$("#ftr").innerHTML = footer;
+$("#f").onsubmit = async (e) => {
+  e.preventDefault();
+  const b = e.submitter; b.disabled = true;
+  try {
+    await api("POST", "/api/nominate", { name: $("#name").value, affiliation: $("#aff").value, email: $("#email").value, profile_url: $("#url").value, note: $("#note").value });
+    $("#f").innerHTML = `<div class="msg ok">Thank you. We will check your request and, if it is accepted, send you a personal link.</div>`;
+  } catch (err) { $("#out").innerHTML = `<div class="msg err">${esc(err.message)}</div>`; b.disabled = false; }
+};
+</script>
+</body>
+</html>

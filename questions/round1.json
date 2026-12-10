@@ -1,0 +1,768 @@
+{
+ "round": 1,
+ "version": "draft-1",
+ "frames": {
+  "now": "now",
+  "y3": "within 3 years",
+  "y10": "within 10 years",
+  "y30": "within 30 years"
+ },
+ "risk": [
+  {
+   "v": "0.001",
+   "p": "0.1%",
+   "odds": "1 : 1000",
+   "words": "extremely unlikely"
+  },
+  {
+   "v": "0.01",
+   "p": "1%",
+   "odds": "1 : 100",
+   "words": "very unlikely"
+  },
+  {
+   "v": "0.1",
+   "p": "10%",
+   "odds": "1 : 10",
+   "words": "unlikely"
+  },
+  {
+   "v": "0.25",
+   "p": "25%",
+   "odds": "1 : 3",
+   "words": "somewhat unlikely"
+  },
+  {
+   "v": "0.5",
+   "p": "50%",
+   "odds": "1 : 1",
+   "words": "as likely as not"
+  },
+  {
+   "v": "0.75",
+   "p": "75%",
+   "odds": "3 : 1",
+   "words": "somewhat likely"
+  },
+  {
+   "v": "0.9",
+   "p": "90%",
+   "odds": "10 : 1",
+   "words": "likely"
+  },
+  {
+   "v": "0.99",
+   "p": "99%",
+   "odds": "100 : 1",
+   "words": "very likely"
+  },
+  {
+   "v": "0.999",
+   "p": "99.9%",
+   "odds": "1000 : 1",
+   "words": "extremely likely"
+  }
+ ],
+ "choiceLabels": {
+  "hybrid": "hybrid",
+  "pq-alone": "post-quantum alone",
+  "too-early": "too early",
+  "about-right": "about right",
+  "too-late": "too late",
+  "inf": "∞ (no value is safe)"
+ },
+ "expertise": [
+  "none",
+  "some",
+  "substantial",
+  "I work on this"
+ ],
+ "confidence": [
+  "low",
+  "medium",
+  "high"
+ ],
+ "quantumTrigger": {
+  "question": "A2",
+  "atLeast": "0.1"
+ },
+ "sections": [
+  {
+   "id": "A",
+   "title": "General",
+   "questions": [
+    {
+     "id": "A1",
+     "v": 1,
+     "kind": "threshold",
+     "title": "Brute force",
+     "text": "What is the smallest k for which a search over 2^k alternatives is infeasible for a well-funded state actor, using classical computers?",
+     "frames": [
+      "now",
+      "y3",
+      "y10",
+      "y30"
+     ],
+     "options": [
+      "80",
+      "96",
+      "112",
+      "128",
+      "160",
+      "192",
+      "256",
+      "inf"
+     ]
+    },
+    {
+     "id": "A2",
+     "v": 1,
+     "kind": "risk",
+     "title": "Quantum computing",
+     "text": "What is the risk that a quantum computer breaks a public-key primitive deployed today (RSA, finite-field or elliptic-curve Diffie–Hellman, ECDSA, EdDSA) at its standard parameters?",
+     "frames": [
+      "y3",
+      "y10",
+      "y30"
+     ],
+     "note": "If you answer 10% or more in any time frame, the later questions also show a row for an attacker with a quantum computer."
+    },
+    {
+     "id": "A3",
+     "v": 1,
+     "kind": "risk",
+     "title": "AI-assisted cryptanalysis",
+     "text": "What is the risk that cryptanalysis carried out mainly by AI systems produces a practical break of a primitive standardized by NIST or ISO?",
+     "frames": [
+      "y3",
+      "y10",
+      "y30"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "B",
+   "title": "Classical public key",
+   "questions": [
+    {
+     "id": "B1",
+     "v": 1,
+     "kind": "threshold",
+     "title": "Factoring",
+     "text": "Smallest bit length k of a properly chosen RSA modulus (product of two random primes of equal size) that is infeasible to factor.",
+     "frames": [
+      "now",
+      "y3",
+      "y10",
+      "y30"
+     ],
+     "options": [
+      "1024",
+      "1536",
+      "2048",
+      "3072",
+      "4096",
+      "6144",
+      "8192",
+      "12288",
+      "16384",
+      "inf"
+     ],
+     "quantum": true
+    },
+    {
+     "id": "B2",
+     "v": 1,
+     "kind": "threshold",
+     "title": "Discrete logarithm in prime fields",
+     "text": "Smallest bit length k of a prime p such that discrete logarithms in a subgroup of Z_p^* of prime order at least 2^256 are infeasible.",
+     "frames": [
+      "now",
+      "y3",
+      "y10",
+      "y30"
+     ],
+     "options": [
+      "1024",
+      "1536",
+      "2048",
+      "3072",
+      "4096",
+      "6144",
+      "8192",
+      "12288",
+      "16384",
+      "inf"
+     ],
+     "quantum": true
+    },
+    {
+     "id": "B3",
+     "v": 1,
+     "kind": "threshold",
+     "title": "Elliptic-curve discrete logarithm",
+     "text": "Smallest bit length k of the prime group order of a properly chosen elliptic curve (not of a known weak family) for which ECDL is infeasible.",
+     "frames": [
+      "now",
+      "y3",
+      "y10",
+      "y30"
+     ],
+     "options": [
+      "160",
+      "192",
+      "224",
+      "256",
+      "384",
+      "521",
+      "inf"
+     ],
+     "quantum": true
+    },
+    {
+     "id": "B4",
+     "v": 1,
+     "kind": "risk",
+     "title": "Standardized curves",
+     "text": "What is the risk that the curve below turns out to be weaker than a generic curve of the same size, through an unknown special structure or a trapdoor in how it was chosen?",
+     "frames": [
+      "now",
+      "y3",
+      "y10",
+      "y30"
+     ],
+     "rows": [
+      {
+       "id": "p256",
+       "label": "NIST P-256 and P-384"
+      },
+      {
+       "id": "c25519",
+       "label": "Curve25519 / Ed25519"
+      },
+      {
+       "id": "k1",
+       "label": "secp256k1"
+      },
+      {
+       "id": "brainpool",
+       "label": "Brainpool curves"
+      }
+     ]
+    },
+    {
+     "id": "B5",
+     "v": 1,
+     "kind": "risk",
+     "title": "Pairing-friendly curves",
+     "text": "What is the risk that the security level of the curve below drops under the stated value?",
+     "frames": [
+      "now",
+      "y3",
+      "y10",
+      "y30"
+     ],
+     "rows": [
+      {
+       "id": "bn254-100",
+       "label": "BN254: below 100 bits"
+      },
+      {
+       "id": "bls-120",
+       "label": "BLS12-381: below 120 bits"
+      },
+      {
+       "id": "bls-100",
+       "label": "BLS12-381: below 100 bits"
+      }
+     ],
+     "note": "The extended tower number field sieve (Kim–Barbulescu, 2016) already lowered the estimates for both curves, because a pairing maps the curve's discrete logarithm to one in the extension field F_{p^12}."
+    }
+   ]
+  },
+  {
+   "id": "C",
+   "title": "Post-quantum public key",
+   "intro": "Questions C1–C6 ask, for each named scheme, the risk that it loses 10% or more of its claimed security level (for example from 128 to 115 bits or less), one row per parameter set.",
+   "questions": [
+    {
+     "id": "C1",
+     "v": 1,
+     "kind": "risk",
+     "title": "ML-KEM (FIPS 203)",
+     "text": "For each parameter set, the risk that it loses 10% or more of its claimed security level (for example from 128 to 115 bits or less).",
+     "frames": [
+      "now",
+      "y3",
+      "y10",
+      "y30"
+     ],
+     "rows": [
+      {
+       "id": "512",
+       "label": "ML-KEM-512"
+      },
+      {
+       "id": "768",
+       "label": "ML-KEM-768"
+      },
+      {
+       "id": "1024",
+       "label": "ML-KEM-1024"
+      }
+     ],
+     "quantum": true
+    },
+    {
+     "id": "C2",
+     "v": 1,
+     "kind": "risk",
+     "title": "ML-DSA (FIPS 204)",
+     "text": "For each parameter set, the risk that it loses 10% or more of its claimed security level (for example from 128 to 115 bits or less).",
+     "frames": [
+      "now",
+      "y3",
+      "y10",
+      "y30"
+     ],
+     "rows": [
+      {
+       "id": "44",
+       "label": "ML-DSA-44"
+      },
+      {
+       "id": "65",
+       "label": "ML-DSA-65"
+      },
+      {
+       "id": "87",
+       "label": "ML-DSA-87"
+      }
+     ],
+     "quantum": true
+    },
+    {
+     "id": "C3",
+     "v": 1,
+     "kind": "risk",
+     "title": "FN-DSA / Falcon",
+     "text": "For each parameter set, the risk that it loses 10% or more of its claimed security level (for example from 128 to 115 bits or less).",
+     "frames": [
+      "now",
+      "y3",
+      "y10",
+      "y30"
+     ],
+     "rows": [
+      {
+       "id": "512",
+       "label": "Falcon-512"
+      },
+      {
+       "id": "1024",
+       "label": "Falcon-1024"
+      }
+     ],
+     "quantum": true
+    },
+    {
+     "id": "C4",
+     "v": 1,
+     "kind": "risk",
+     "title": "SLH-DSA (FIPS 205)",
+     "text": "For each parameter set, the risk that it loses 10% or more of its claimed security level (for example from 128 to 115 bits or less).",
+     "frames": [
+      "now",
+      "y3",
+      "y10",
+      "y30"
+     ],
+     "rows": [
+      {
+       "id": "128",
+       "label": "128-bit sets (s and f)"
+      },
+      {
+       "id": "256",
+       "label": "256-bit sets (s and f)"
+      }
+     ],
+     "quantum": true
+    },
+    {
+     "id": "C5",
+     "v": 1,
+     "kind": "risk",
+     "title": "HQC",
+     "text": "For each parameter set, the risk that it loses 10% or more of its claimed security level (for example from 128 to 115 bits or less).",
+     "frames": [
+      "now",
+      "y3",
+      "y10",
+      "y30"
+     ],
+     "rows": [
+      {
+       "id": "128",
+       "label": "HQC-128"
+      },
+      {
+       "id": "256",
+       "label": "HQC-256"
+      }
+     ],
+     "quantum": true
+    },
+    {
+     "id": "C6",
+     "v": 1,
+     "kind": "risk",
+     "title": "Conservative schemes",
+     "text": "For each scheme, the risk that it loses 10% or more of its claimed security level (for example from 128 to 115 bits or less).",
+     "frames": [
+      "now",
+      "y3",
+      "y10",
+      "y30"
+     ],
+     "rows": [
+      {
+       "id": "frodo",
+       "label": "FrodoKEM-976"
+      },
+      {
+       "id": "mceliece",
+       "label": "Classic McEliece (category 5)"
+      }
+     ],
+     "quantum": true
+    },
+    {
+     "id": "C7",
+     "v": 1,
+     "kind": "risk",
+     "title": "Module structure",
+     "text": "In November 2026, quantum algorithms were published that solve certain Module-LWE and Module-SIS problems in quasi-polynomial time as the ring degree n grows with the module rank fixed; they are far from practical at the parameters of ML-KEM and ML-DSA (n = 256). What is the risk that attacks exploiting the module structure become better than generic lattice reduction for n = 256 and rank k in {2, 3, 4}?",
+     "frames": [
+      "y3",
+      "y10",
+      "y30"
+     ]
+    },
+    {
+     "id": "C8",
+     "v": 1,
+     "kind": "risk",
+     "title": "Unstructured lattices",
+     "text": "What is the risk that the best attacks on plain LWE (as in FrodoKEM) improve by 10% or more in security level?",
+     "frames": [
+      "y3",
+      "y10",
+      "y30"
+     ],
+     "quantum": true
+    },
+    {
+     "id": "C9",
+     "v": 1,
+     "kind": "risk",
+     "title": "Sieving",
+     "text": "The cost of all current lattice attacks is driven by sieving in some block dimension β, at about 2^(0.292β) classically (Becker–Ducas–Gama–Laarhoven, 2016) and 2^(0.257β) quantumly (Chailloux–Loyer, 2021).",
+     "frames": [
+      "y3",
+      "y10",
+      "y30"
+     ],
+     "rows": [
+      {
+       "id": "classical",
+       "label": "Risk that the classical exponent drops to 0.26 or below"
+      },
+      {
+       "id": "quantum",
+       "label": "Risk that the quantum exponent drops to 0.23 or below"
+      }
+     ],
+     "note": "A 2026 preprint shows that any further improvement of the matrix-multiplication exponent below ω = 9/4 would lower the classical exponent."
+    },
+    {
+     "id": "C10",
+     "v": 1,
+     "kind": "choice",
+     "title": "Hybrids",
+     "text": "For key establishment, would you recommend a hybrid (classical + post-quantum, as in X-Wing) or post-quantum alone?",
+     "frames": [
+      "now",
+      "y10"
+     ],
+     "options": [
+      "hybrid",
+      "pq-alone"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "D",
+   "title": "Symmetric ciphers",
+   "questions": [
+    {
+     "id": "D1",
+     "v": 1,
+     "kind": "risk",
+     "title": "AES",
+     "text": "What is the risk that the cipher loses 10% or more of its security level against key recovery?",
+     "frames": [
+      "now",
+      "y3",
+      "y10",
+      "y30"
+     ],
+     "rows": [
+      {
+       "id": "128",
+       "label": "AES-128 (from 128 to 115 bits)"
+      },
+      {
+       "id": "256",
+       "label": "AES-256 (from 256 to 230 bits)"
+      }
+     ],
+     "quantum": true
+    },
+    {
+     "id": "D2",
+     "v": 1,
+     "kind": "risk",
+     "title": "ChaCha20",
+     "text": "What is the risk that ChaCha20 loses 10% or more of its security level against key recovery (from 256 to 230 bits)?",
+     "frames": [
+      "now",
+      "y3",
+      "y10",
+      "y30"
+     ],
+     "quantum": true
+    },
+    {
+     "id": "D3",
+     "v": 1,
+     "kind": "risk",
+     "title": "Ascon",
+     "text": "What is the risk that Ascon-AEAD128 (NIST SP 800-232) loses 10% or more of its security level against key recovery (from 128 to 115 bits)?",
+     "frames": [
+      "now",
+      "y3",
+      "y10",
+      "y30"
+     ],
+     "quantum": true
+    },
+    {
+     "id": "D4",
+     "v": 1,
+     "kind": "risk",
+     "title": "Grover in practice",
+     "text": "What is the risk that quantum key search becomes a practical threat to AES-128, taking into account that Grover's algorithm parallelizes poorly and needs long fault-tolerant computations?",
+     "frames": [
+      "y3",
+      "y10",
+      "y30"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "E",
+   "title": "Hash functions",
+   "questions": [
+    {
+     "id": "E1",
+     "v": 1,
+     "kind": "compare",
+     "title": "SHA-2 against SHA-3",
+     "text": "How do you compare the security of SHA-256 and SHA3-256? 0 = SHA-256 much more secure, 5 = no difference, 10 = SHA3-256 much more secure."
+    },
+    {
+     "id": "E2",
+     "v": 1,
+     "kind": "risk",
+     "title": "SHA-256 collisions",
+     "text": "What is the risk that an actual collision is found (published or not) for SHA-256?",
+     "frames": [
+      "now",
+      "y3",
+      "y10",
+      "y30"
+     ],
+     "quantum": true
+    },
+    {
+     "id": "E3",
+     "v": 1,
+     "kind": "risk",
+     "title": "SHA-512 collisions",
+     "text": "What is the risk that an actual collision is found (published or not) for SHA-512?",
+     "frames": [
+      "now",
+      "y3",
+      "y10",
+      "y30"
+     ],
+     "quantum": true
+    },
+    {
+     "id": "E4",
+     "v": 1,
+     "kind": "risk",
+     "title": "SHA3-256 collisions",
+     "text": "What is the risk that an actual collision is found (published or not) for SHA3-256?",
+     "frames": [
+      "now",
+      "y3",
+      "y10",
+      "y30"
+     ],
+     "quantum": true
+    },
+    {
+     "id": "E5",
+     "v": 1,
+     "kind": "risk",
+     "title": "SHA3-512 collisions",
+     "text": "What is the risk that an actual collision is found (published or not) for SHA3-512?",
+     "frames": [
+      "now",
+      "y3",
+      "y10",
+      "y30"
+     ],
+     "quantum": true
+    },
+    {
+     "id": "E6",
+     "v": 1,
+     "kind": "risk",
+     "title": "Algebraic hash functions",
+     "text": "What is the risk that Poseidon or Poseidon2, at the parameters used in deployed zero-knowledge systems, loses 10% or more of its claimed security level?",
+     "frames": [
+      "now",
+      "y3",
+      "y10",
+      "y30"
+     ],
+     "quantum": true
+    }
+   ]
+  },
+  {
+   "id": "F",
+   "title": "Blockchains and zero knowledge",
+   "intro": "All risks in this section are about deployed systems at their current parameters.",
+   "questions": [
+    {
+     "id": "F1",
+     "v": 1,
+     "kind": "risk",
+     "title": "q-type assumptions and trusted setups",
+     "text": "What is the risk of a practical break of a KZG-based commitment scheme in a deployed system, through the q-type assumption it rests on or through a flaw in its trusted setup ceremony?",
+     "frames": [
+      "now",
+      "y3",
+      "y10",
+      "y30"
+     ]
+    },
+    {
+     "id": "F2",
+     "v": 1,
+     "kind": "risk",
+     "title": "Knowledge assumptions",
+     "text": "What is the risk that a knowledge-of-exponent assumption (as used by Groth16) is shown to be false in a way that allows forging proofs in a deployed system?",
+     "frames": [
+      "now",
+      "y3",
+      "y10",
+      "y30"
+     ]
+    },
+    {
+     "id": "F3",
+     "v": 1,
+     "kind": "risk",
+     "title": "Proximity gaps",
+     "text": "What is the risk that the proximity-gap conjectures used to set the parameters of FRI-based proof systems (STARKs) are disproved in a way that lowers the soundness of deployed systems by 10% or more?",
+     "frames": [
+      "now",
+      "y3",
+      "y10",
+      "y30"
+     ]
+    },
+    {
+     "id": "F4",
+     "v": 1,
+     "kind": "risk",
+     "title": "Fiat–Shamir",
+     "text": "What is the risk of a practical break of a deployed proof system caused by the Fiat–Shamir transform itself (not by an implementation error such as a missing input to the hash)?",
+     "frames": [
+      "now",
+      "y3",
+      "y10",
+      "y30"
+     ]
+    },
+    {
+     "id": "F5",
+     "v": 1,
+     "kind": "risk",
+     "title": "secp256k1 signatures",
+     "text": "What is the risk that ECDSA or Schnorr signatures over secp256k1 are broken in practice, by any means, before the major blockchains using them have migrated to other signatures?",
+     "frames": [
+      "now",
+      "y3",
+      "y10",
+      "y30"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "G",
+   "title": "Policy",
+   "questions": [
+    {
+     "id": "G1",
+     "v": 1,
+     "kind": "choice",
+     "title": "Deadlines",
+     "text": "NIST deprecates all quantum-vulnerable public-key algorithms after 2030 and disallows them after 2035 (NIST IR 8547, final version October 2026). Given the threat as you see it, these deadlines are:",
+     "options": [
+      "too-early",
+      "about-right",
+      "too-late"
+     ]
+    },
+    {
+     "id": "G2",
+     "v": 1,
+     "kind": "risk",
+     "title": "Harvest now, decrypt later",
+     "text": "For data that must stay confidential for 30 years and is protected today only by classical public-key cryptography: what is the risk that it is decrypted within that period?",
+     "frames": [
+      "y10",
+      "y30"
+     ]
+    },
+    {
+     "id": "G3",
+     "v": 1,
+     "kind": "text",
+     "title": "Free comment",
+     "text": "Anything the questionnaire should have asked, or asked differently."
+    }
+   ]
+  }
+ ]
+}

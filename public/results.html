@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Results · Delphi</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="/favicon.svg">
+</head>
+<body>
+<div id="hdr"></div>
+<main class="wrap" id="main"><p class="muted">Loading…</p></main>
+<div id="ftr"></div>
+<script type="module">
+import { $, esc, api, header, footer, valueLabel, valuesOf, rowsOf, framesOf } from "/app.mjs";
+$("#hdr").innerHTML = header("/results");
+$("#ftr").innerHTML = footer;
+const main = $("#main");
+// Ordered values from low to high, colored from blue (low) to red (high); "no opinion" grey.
+const RAMP = ["#2c5c8f", "#4a7bab", "#7aa0c7", "#adc4de", "#d9d4cc", "#e8b48f", "#d98257", "#bf5230", "#8f2f1c"];
+const colorsFor = (n) => n <= 1 ? [RAMP[4]] : Array.from({ length: n }, (_, i) => RAMP[Math.round(i * (RAMP.length - 1) / (n - 1))]);
+const params = new URLSearchParams(location.search);
+
+(async () => {
+  try {
+    const cur = await api("GET", "/api/round");
+    const round = +params.get("round") || (cur.status === "closed" ? cur.round : cur.round - 1);
+    if (round < 1) {
+      main.innerHTML = `<h1>Results</h1><p class="lead">Round ${cur.round} is ${cur.status === "open" ? "under way" : "being prepared"}. Results are published here when it closes, so that answers are not influenced by others during the round.</p>`;
+      return;
+    }
+    const [doc, res] = await Promise.all([api("GET", "/api/questions"), api("GET", "/api/results?round=" + round)]);
+    if (res.hidden) { main.innerHTML = `<h1>Results</h1><p class="lead">Results of round ${round} are published when it closes.</p>`; return; }
+    render(doc, res, round);
+  } catch (e) { main.innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
+})();
+
+function render(doc, res, round) {
+  const out = [`<h1>Results, round ${round}</h1>
+    <p class="lead">${res.experts} ${res.experts === 1 ? "expert" : "experts"} answered. Each bar shows how many experts chose each value, per time frame.</p>
+    <p><a class="btn ghost small" href="/api/export.csv?round=${round}">Download CSV</a> <a class="btn ghost small" href="/api/export.json?round=${round}">Download JSON</a> <span class="small muted">The JSON file includes every expert's name, affiliation, answers and their revision history.</span></p>`];
+  for (const s of doc.sections) {
+    out.push(`<section class="sec"><h2>${s.id}. ${esc(s.title)}</h2>`);
+    for (const q of s.questions) {
+      out.push(`<div class="q"><h3><span class="qid">${q.id}</span>${esc(q.title)}</h3><p class="small">${esc(q.text)}</p>`);
+      if (q.kind === "text") {
+        const t = res.texts.filter((x) => x.qid === q.id);
+        out.push(t.length ? t.map((x) => `<p class="small"><b>${esc(x.name)}:</b> ${esc(x.text)}</p>`).join("") : `<p class="muted small">No comments.</p>`);
+      } else {
+        const vals = valuesOf(doc, q), cols = colorsFor(vals.length);
+        if (!Object.keys(res.tally).some((k) => k.startsWith(q.id + "|"))) { out.push(`<p class="muted small">No answers.</p></div>`); continue; }
+        out.push(`<div class="legend">${vals.map((v, i) => `<span><i style="background:${cols[i]}"></i>${esc(valueLabel(doc, q, v))}</span>`).join("")}<span><i style="background:#c9ccd3"></i>no opinion</span></div>`);
+        for (const r of rowsOf(q)) for (const variant of q.quantum ? ["c", "q"] : ["c"]) {
+          const rowsHtml = [];
+          for (const f of framesOf(q)) {
+            const c = res.tally[[q.id, r.id, variant, f].join("|")] || {};
+            const n = Object.values(c).reduce((a, b) => a + b, 0);
+            if (!n) continue;
+            const parts = [...vals.map((v, i) => [v, cols[i]]), ["none", "#c9ccd3"]].filter(([v]) => c[v])
+              .map(([v, col]) => `<span style="width:${(100 * c[v]) / n}%;background:${col}" title="${esc(valueLabel(doc, q, v))}: ${c[v]}"></span>`).join("");
+            rowsHtml.push(`<div>${f === "-" ? "" : esc(doc.frames[f])} <span class="muted">(${n})</span></div><div class="bar">${parts}</div>`);
+          }
+          if (!rowsHtml.length) continue;
+          const label = [r.label, q.quantum ? (variant === "q" ? "quantum computer" : "classical computer") : ""].filter(Boolean).join(" · ");
+          out.push(`${label ? `<p class="small" style="margin:12px 0 0"><b>${esc(label)}</b></p>` : ""}<div class="bars">${rowsHtml.join("")}</div>`);
+        }
+      }
+      out.push(`</div>`);
+    }
+    const com = res.comments.filter((x) => x.section === s.id);
+    if (com.length) out.push(`<div class="card"><h3>Comments on section ${s.id}</h3>${com.map((x) => `<p class="small"><b>${esc(x.name)}:</b> ${esc(x.text)}</p>`).join("")}</div>`);
+    out.push(`</section>`);
+  }
+  main.innerHTML = out.join("");
+}
+</script>
+</body>
+</html>

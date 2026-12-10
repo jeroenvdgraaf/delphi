@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Questionnaire · Delphi</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="/favicon.svg">
+</head>
+<body class="wide">
+<div id="hdr"></div>
+<main class="wrap" id="main"><p class="muted">Loading…</p></main>
+<div id="ftr"></div>
+<script type="module">
+import { $, esc, api, header, footer, valueLabel, valuesOf, rowsOf, framesOf } from "/app.mjs";
+$("#hdr").innerHTML = header("/questionnaire");
+$("#ftr").innerHTML = footer;
+const main = $("#main");
+
+// The personal link is /questionnaire#t=<token>; keep the token on this device and take it out of the address bar.
+const m = location.hash.match(/t=([A-Za-z0-9_-]{43})/);
+if (m) { try { localStorage.setItem("delphi-token", m[1]); } catch {} history.replaceState(null, "", location.pathname); }
+let token = m ? m[1] : null;
+try { token = token || localStorage.getItem("delphi-token"); } catch {}
+
+let doc, me, chosen;
+const pending = new Map();
+let timer = null, saving = false;
+
+function fail(e) { main.innerHTML = `<div class="msg err">${esc(e.message || e)}</div>`; }
+
+async function load() {
+  if (!token) {
+    main.innerHTML = `<h1>Questionnaire</h1>
+      <p class="lead">The questionnaire is for invited experts, who receive a personal link by email.</p>
+      <p>Not invited yet? <a href="/nominate">Ask to take part</a>. Lost your link? Write to the organizers and we will send a new one.</p>`;
+    return;
+  }
+  try {
+    [doc, me] = await Promise.all([api("GET", "/api/questions"), api("GET", "/api/me", undefined, token)]);
+  } catch (e) {
+    if (e.status === 401) { try { localStorage.removeItem("delphi-token"); } catch {} return fail("This link is no longer valid. Please ask the organizers for a new one."); }
+    return fail(e);
+  }
+  if (!me.consent) return consent();
+  try { chosen = JSON.parse(localStorage.getItem("delphi-sections") || "null"); } catch {}
+  if (!Array.isArray(chosen)) chosen = [...new Set(me.answers.map((a) => a.qid[0]))];
+  render();
+}
+
+function consent() {
+  main.innerHTML = `<h1>Welcome, ${esc(me.name)}</h1>
+  <div class="card">
+    <h3>Before you start</h3>
+    <ul>
+      <li>Your <b>name, affiliation and profile link</b> (${esc(me.affiliation)}${me.profile_url ? ", " + esc(me.profile_url) : ""}) will be <b>published with your answers</b> when the round closes, so that readers can weigh them. Your email address is never published.</li>
+      <li>You can answer as few or as many questions as you like, revise them, and come back later with the same link while the round is open. Every version of an answer is kept with its date, and the published data includes this history.</li>
+      <li>Results of a round are shown only after it closes, so that answers are not influenced by others during the round.</li>
+      <li>You may ask us at any time to correct your name or affiliation, or to withdraw your answers from future publications.</li>
+    </ul>
+    <label style="display:flex;gap:10px;font-weight:400"><input type="checkbox" id="agree"> I agree that my answers are published with my name, affiliation and profile link.</label>
+    <p><button class="btn" id="go" disabled>Start</button></p>
+  </div>`;
+  $("#agree").onchange = (e) => ($("#go").disabled = !e.target.checked);
+  $("#go").onclick = async () => { try { me = await api("POST", "/api/consent", { agree: true }, token); chosen = []; render(); } catch (e) { fail(e); } };
+}
+
+const answered = () => new Map(me.answers.map((a) => [[a.qid, a.row, a.variant, a.frame].join("|"), a.value]));
+
+function render() {
+  const open = me.round.status === "open";
+  const state = { draft: "This round has not opened yet: you can look at the questions, but answers can be given only once it opens.", closed: `This round is closed. <a href="/results">See the results</a>.` }[me.round.status];
+  const counts = {};
+  for (const a of me.answers) counts[a.qid[0]] = (counts[a.qid[0]] || new Set()).add(a.qid);
+  main.innerHTML = `<h1>Questionnaire, round ${me.round.round}</h1>
+  <p class="lead">${esc(me.name)} · ${esc(me.affiliation)}</p>
+  ${state ? `<div class="msg ${open ? "ok" : "err"}">${state}</div>` : ""}
+  <details class="card"${me.answers.length ? "" : " open"}><summary><b>How to answer</b></summary>
+    <p>Every question is optional, and so is every cell. Pick <i>no opinion</i> or leave a cell empty if you prefer. Answers are saved as soon as you choose them.</p>
+    <p><b>Risk</b> answers use this scale:</p>
+    <table class="scale"><tr><th>Probability</th><th>Odds</th><th></th></tr>${doc.risk.map((r) => `<tr><td>${r.p}</td><td>${r.odds}</td><td>${r.words}</td></tr>`).join("")}</table>
+    <p><b>Threshold</b> answers ask for the smallest safe parameter; ∞ means no value is safe.</p>
+    <p><b>Time frames.</b> <i>Now</i> means: a well-funded actor can already do it, without having published it. The other columns are cumulative ("within 10 years" includes the first 3), so answers should not go down from left to right; you will see a warning if they do.</p>
+    <p><b>Quantum computers.</b> If you give question A2 a risk of ${esc(doc.risk.find((r) => r.v === doc.quantumTrigger.atLeast).p)} or more in any time frame, later questions also show a row for an attacker with a quantum computer.</p>
+  </details>
+  <h2>Choose your sections</h2>
+  <div class="sections">${doc.sections.map((s) => `<label><input type="checkbox" value="${s.id}"${chosen.includes(s.id) ? " checked" : ""}>
+    <span><b>${s.id}. ${esc(s.title)}</b><span class="small muted">${s.questions.length} questions${counts[s.id] ? " · " + counts[s.id].size + " answered" : ""}</span></span></label>`).join("")}</div>
+  <div id="qs"></div>
+  <div class="save"><div class="wrap" id="status">${open ? "Answers are saved automatically." : ""}</div></div>`;
+  for (const cb of main.querySelectorAll(".sections input")) cb.onchange = () => {
+    chosen = [...main.querySelectorAll(".sections input:checked")].map((x) => x.value);
+    try { localStorage.setItem("delphi-sections", JSON.stringify(chosen)); } catch {}
+    renderSections();
+  };
+  renderSections();
+}
+
+function renderSections() {
+  const open = me.round.status === "open";
+  const vals = answered();
+  const dis = open ? "" : " disabled";
+  const html = [];
+  for (const s of doc.sections) {
+    if (!chosen.includes(s.id)) continue;
+    html.push(`<section class="sec" id="sec-${s.id}"><h2>${s.id}. ${esc(s.title)}</h2>${s.intro ? `<p>${esc(s.intro)}</p>` : ""}`);
+    for (const q of s.questions) html.push(question(q, vals, dis));
+    const sa = me.sections.find((x) => x.section === s.id) || {};
+    html.push(`<div class="selfassess" data-section="${s.id}"><h3>About your answers in section ${s.id}</h3>
+      <div class="pair"><div><label>Expertise in this area</label><select name="expertise"${dis}><option value=""></option>${doc.expertise.map((x) => `<option${sa.expertise === x ? " selected" : ""}>${esc(x)}</option>`).join("")}</select></div>
+      <div><label>Confidence in my answers</label><select name="confidence"${dis}><option value=""></option>${doc.confidence.map((x) => `<option${sa.confidence === x ? " selected" : ""}>${esc(x)}</option>`).join("")}</select></div></div>
+      <label>Comments, including any conflict of interest</label><textarea name="comment"${dis}>${esc(sa.comment || "")}</textarea></div></section>`);
+  }
+  $("#qs").innerHTML = html.join("") || `<p class="muted">Choose one or more sections above.</p>`;
+  for (const el of $("#qs").querySelectorAll("[data-cell]")) el.addEventListener(el.tagName === "TEXTAREA" ? "input" : "change", () => queue(el));
+  for (const box of $("#qs").querySelectorAll(".selfassess")) {
+    const send = () => saveSection(box);
+    for (const el of box.querySelectorAll("select")) el.onchange = send;
+    let t; box.querySelector("textarea").oninput = () => { clearTimeout(t); t = setTimeout(send, 1000); };
+  }
+}
+
+function question(q, vals, dis) {
+  const frames = framesOf(q);
+  const variants = q.quantum && me.quantum ? ["c", "q"] : ["c"];
+  const warn = me.warnings.filter((w) => w.startsWith(q.id + "|"));
+  let body;
+  if (q.kind === "text") {
+    const v = vals.get([q.id, "-", "c", "-"].join("|")) || "";
+    body = `<textarea data-cell="${q.id}|-|c|-"${dis}>${esc(v)}</textarea>`;
+  } else {
+    const n = frames.length;
+    const cells = [];
+    cells.push(`<div class="head"></div>` + frames.map((f) => `<div class="head">${f === "-" ? "" : esc(doc.frames[f])}</div>`).join(""));
+    for (const r of rowsOf(q)) for (const v of variants) {
+      const tag = variants.length > 1 ? `<span class="tag" style="${v === "c" ? "background:#5b6474" : ""}">${v === "q" ? "quantum" : "classical"}</span>` : "";
+      cells.push(`<div class="rowlabel">${esc(r.label)}${tag}</div>`);
+      for (const f of frames) {
+        const key = [q.id, r.id, v, f].join("|");
+        const cur = vals.get(key) || "";
+        const opts = [`<option value=""></option>`, ...valuesOf(doc, q).map((x) => `<option value="${esc(x)}"${cur === x ? " selected" : ""}>${esc(valueLabel(doc, q, x))}</option>`),
+          `<option value="none"${cur === "none" ? " selected" : ""}>no opinion</option>`];
+        cells.push(`<div class="cell"><span class="fl">${f === "-" ? "" : esc(doc.frames[f])}</span><select data-cell="${key}" aria-label="${esc(q.id + " " + r.label + " " + (doc.frames[f] || ""))}" class="${cur ? "set" : ""}"${dis}>${opts.join("")}</select></div>`);
+      }
+    }
+    body = `<div class="grid" style="--n:${n}">${cells.join("")}</div>`;
+  }
+  return `<div class="q" id="q-${q.id}"><h3><span class="qid">${q.id}</span>${esc(q.title)}</h3><p>${esc(q.text)}</p>
+    ${q.note ? `<p class="note">${esc(q.note)}</p>` : ""}${body}
+    ${warn.length ? `<div class="warn">Some answers in this question go down from one time frame to a later one. Since the time frames are cumulative, please check them.</div>` : ""}</div>`;
+}
+
+function queue(el) {
+  const [qid, row, variant, frame] = el.dataset.cell.split("|");
+  pending.set(el.dataset.cell, { qid, row, variant, frame, value: el.value });
+  if (el.tagName === "SELECT") el.classList.toggle("set", !!el.value);
+  status("Saving…");
+  clearTimeout(timer);
+  timer = setTimeout(flush, el.tagName === "TEXTAREA" ? 1200 : 400);
+}
+
+async function flush() {
+  if (saving || !pending.size) return;
+  saving = true;
+  const cells = [...pending.values()];
+  pending.clear();
+  try {
+    const before = me.quantum;
+    const warnBefore = me.warnings.join();
+    me = await api("POST", "/api/answers", { cells }, token);
+    if (me.quantum !== before) {
+      const y = scrollY; renderSections(); scrollTo(0, y);
+      status(me.quantum ? "Saved. Quantum rows are now shown in the later questions." : "Saved. Quantum rows are now hidden.");
+    } else {
+      if (me.warnings.join() !== warnBefore) refreshWarnings();
+      status("All answers saved.");
+    }
+  } catch (e) {
+    for (const c of cells) pending.set([c.qid, c.row, c.variant, c.frame].join("|"), c);
+    status(`<span style="color:#8a1c1c">Not saved: ${esc(e.message)}. Retrying…</span>`);
+    setTimeout(flush, 5000);
+  } finally { saving = false; if (pending.size) flush(); }
+}
+
+function refreshWarnings() {
+  for (const box of $("#qs").querySelectorAll(".q")) {
+    const qid = box.id.slice(2);
+    const has = me.warnings.some((w) => w.startsWith(qid + "|"));
+    const w = box.querySelector(".warn");
+    if (has && !w) box.insertAdjacentHTML("beforeend", `<div class="warn">Some answers in this question go down from one time frame to a later one. Since the time frames are cumulative, please check them.</div>`);
+    if (!has && w) w.remove();
+  }
+}
+
+async function saveSection(box) {
+  const g = (n) => box.querySelector(`[name=${n}]`).value;
+  status("Saving…");
+  try { me = await api("POST", "/api/section", { section: box.dataset.section, expertise: g("expertise"), confidence: g("confidence"), comment: g("comment") }, token); status("All answers saved."); }
+  catch (e) { status(`<span style="color:#8a1c1c">Not saved: ${esc(e.message)}</span>`); }
+}
+
+function status(html) { const s = $("#status"); if (s) s.innerHTML = html; }
+addEventListener("beforeunload", (e) => { if (pending.size || saving) { flush(); e.preventDefault(); } });
+load();
+</script>
+</body>
+</html>

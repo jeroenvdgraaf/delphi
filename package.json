@@ -1,0 +1,9 @@
+{
+  "name": "delphi",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "serve": "node tools/server.mjs public 8790"
+  }
+}

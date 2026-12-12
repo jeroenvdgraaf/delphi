@@ -150,6 +150,20 @@
       "y10",
       "y30"
      ]
+    },
+    {
+     "id": "A4",
+     "v": 1,
+     "kind": "risk",
+     "title": "Fiat–Shamir",
+     "text": "What is the risk of another practical break of a deployed proof system or signature scheme caused by the Fiat–Shamir transform itself (not by an implementation error such as a missing input to the hash)?",
+     "frames": [
+      "now",
+      "y3",
+      "y10",
+      "y30"
+     ],
+     "note": "Khovratovich, Rothblum and Soukhanov (CRYPTO 2025) showed that a class of natural, practically deployed protocols based on GKR is unsound under Fiat–Shamir with any concrete hash function; Fenzi (2026) extended the attack to generated R1CS instances."
     }
    ]
   },
@@ -326,6 +340,52 @@
        "id": "subexp",
        "label": "subexponential time"
       }
+     ]
+    },
+    {
+     "id": "B7",
+     "v": 1,
+     "kind": "risk",
+     "title": "Assumptions on pairing groups",
+     "text": "What is the risk that the assumption below is broken in a way that allows a practical attack on deployed systems, on a curve where the discrete logarithm remains hard?",
+     "rows": [
+      {
+       "id": "qtype",
+       "label": "q-type assumptions, such as q-SDH, as used by KZG commitments"
+      },
+      {
+       "id": "koe",
+       "label": "knowledge-of-exponent assumptions, as used by Groth16"
+      }
+     ],
+     "frames": [
+      "now",
+      "y3",
+      "y10",
+      "y30"
+     ]
+    },
+    {
+     "id": "B8",
+     "v": 1,
+     "kind": "risk",
+     "title": "Trusted setup ceremonies",
+     "text": "What is the risk that the trusted setup ceremony of a major deployed system (for example Ethereum's KZG ceremony) was flawed in a way that allows forging proofs?",
+     "frames": [
+      "now"
+     ]
+    },
+    {
+     "id": "B9",
+     "v": 1,
+     "kind": "risk",
+     "title": "secp256k1 signatures",
+     "text": "What is the risk that ECDSA or Schnorr signatures over secp256k1 are broken in practice, by any means, before the major blockchains using them have migrated to other signatures?",
+     "frames": [
+      "now",
+      "y3",
+      "y10",
+      "y30"
      ]
     }
    ]
@@ -719,104 +779,10 @@
   },
   {
    "id": "F",
-   "title": "Blockchains and zero knowledge",
-   "intro": "All risks in this section are about deployed systems at their current parameters.",
-   "questions": [
-    {
-     "id": "F1",
-     "v": 1,
-     "kind": "risk",
-     "title": "q-type assumptions and trusted setups",
-     "text": "What is the risk of a practical break of a KZG-based commitment scheme in a deployed system:",
-     "frames": [
-      "now",
-      "y3",
-      "y10",
-      "y30"
-     ],
-     "rows": [
-      {
-       "id": "qtype",
-       "label": "through its q-type assumption, with the curve's discrete logarithm still hard"
-      },
-      {
-       "id": "setup",
-       "label": "through a flaw in its trusted setup ceremony"
-      }
-     ]
-    },
-    {
-     "id": "F2",
-     "v": 1,
-     "kind": "risk",
-     "title": "Knowledge assumptions",
-     "text": "What is the risk that a knowledge-of-exponent assumption (as used by Groth16) is shown to be false in a way that allows forging proofs in a deployed system, on a curve where the discrete logarithm remains hard?",
-     "frames": [
-      "now",
-      "y3",
-      "y10",
-      "y30"
-     ]
-    },
-    {
-     "id": "F3",
-     "v": 1,
-     "kind": "risk",
-     "title": "Proximity gaps",
-     "text": "What is the risk that the soundness of deployed FRI-based proof systems (STARKs) turns out to be 10% or more lower than claimed, for systems whose parameters rely on:",
-     "frames": [
-      "now",
-      "y3",
-      "y10",
-      "y30"
-     ],
-     "rows": [
-      {
-       "id": "johnson",
-       "label": "proven proximity gaps (up to the Johnson bound)"
-      },
-      {
-       "id": "capacity",
-       "label": "conjectured proximity gaps (up to list-decoding capacity)"
-      }
-     ]
-    },
-    {
-     "id": "F4",
-     "v": 1,
-     "kind": "risk",
-     "title": "Fiat–Shamir",
-     "text": "What is the risk of another practical break of a deployed proof system caused by the Fiat–Shamir transform itself (not by an implementation error such as a missing input to the hash)?",
-     "frames": [
-      "now",
-      "y3",
-      "y10",
-      "y30"
-     ],
-     "open": "Are F1–F4 the zero-knowledge assumptions practitioners actually worry about?",
-     "note": "Khovratovich, Rothblum and Soukhanov (CRYPTO 2025) showed that a class of natural, practically deployed protocols based on GKR is unsound under Fiat–Shamir with any concrete hash function; Fenzi (2026) extended the attack to generated R1CS instances."
-    },
-    {
-     "id": "F5",
-     "v": 1,
-     "kind": "risk",
-     "title": "secp256k1 signatures",
-     "text": "What is the risk that ECDSA or Schnorr signatures over secp256k1 are broken in practice, by any means, before the major blockchains using them have migrated to other signatures?",
-     "frames": [
-      "now",
-      "y3",
-      "y10",
-      "y30"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "G",
    "title": "Policy",
    "questions": [
     {
-     "id": "G1",
+     "id": "F1",
      "v": 1,
      "kind": "choice",
      "title": "Deadlines",
@@ -828,7 +794,7 @@
      ]
     },
     {
-     "id": "G2",
+     "id": "F2",
      "v": 1,
      "kind": "risk",
      "title": "Harvest now, decrypt later",
@@ -839,7 +805,7 @@
      ]
     },
     {
-     "id": "G3",
+     "id": "F3",
      "v": 1,
      "kind": "text",
      "title": "Free comment",

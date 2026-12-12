@@ -311,8 +311,7 @@
        "label": "BLS12-381: below 80 bits"
       }
      ],
-     "note": "The extended tower number field sieve (Kim–Barbulescu, 2016) lowered the estimates for both curves, because a pairing maps the curve's discrete logarithm to one in the extension field F_{p^12}. On 6 December 2026 the Ethereum Foundation advised treating BN254 as insecure against classical attackers, without describing an attack.",
-     "open": "Are 80 and 64 bits (BN254) and 100 and 80 bits (BLS12-381) the right thresholds?"
+     "note": "The extended tower number field sieve (Kim–Barbulescu, 2016) lowered the estimates for both curves, because a pairing maps the curve's discrete logarithm to one in the extension field F_{p^12}. On 6 December 2026 the Ethereum Foundation advised treating BN254 as insecure against classical attackers, without describing an attack."
     },
     {
      "id": "B6",
@@ -326,7 +325,6 @@
       "y10",
       "y30"
      ],
-     "open": "Do these three rows capture the plausible kinds of speed-up?",
      "rows": [
       {
        "id": "eps",

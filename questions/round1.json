@@ -488,11 +488,11 @@
      "rows": [
       {
        "id": "128",
-       "label": "128-bit sets (s and f)"
+       "label": "SLH-DSA-128s and -128f (SHA2 and SHAKE)"
       },
       {
        "id": "256",
-       "label": "256-bit sets (s and f)"
+       "label": "SLH-DSA-256s and -256f (SHA2 and SHAKE)"
       }
      ],
      "quantum": true
@@ -540,7 +540,7 @@
       },
       {
        "id": "mceliece",
-       "label": "Classic McEliece (category 5)"
+       "label": "Classic McEliece mceliece6688128"
       }
      ],
      "quantum": true

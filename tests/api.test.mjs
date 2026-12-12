@@ -21,7 +21,7 @@ function setup() {
 
 test("questionnaire file is consistent", () => {
   const ix = index(Q);
-  assert.equal(ix.qs.size, 37);
+  assert.equal(ix.qs.size, 36);
   for (const q of ix.qs.values()) {
     assert.ok(["risk", "threshold", "choice", "compare", "text"].includes(q.kind), q.id);
     if (["threshold", "choice"].includes(q.kind)) assert.ok(q.options.length >= 2, q.id);
@@ -70,7 +70,7 @@ test("invite, consent, answer, revise, clear", async () => {
   // invalid cells and values are refused
   for (const bad of [cell("A1", "now", "100"), cell("A9", "now", "128"), cell("A2", "now", "0.5", "nope"), cell("B4", "now", "0.5", "nope"), cell("A1", "now", "128", "-", "q"), cell("B1", "now", "2048", "-", "x")])
     assert.equal((await call("POST", "/api/answers", { cells: [bad] }, t)).status, 400, JSON.stringify(bad));
-  assert.equal((await call("POST", "/api/answers", { cells: [cell("B1", "now", "inf", "-", "q"), cell("C1", "y3", "none", "768", "q"), cell("E1", "-", "7"), cell("G3", "-", "More on isogenies."), cell("C10", "y10", "hybrid")] }, t)).status, 200);
+  assert.equal((await call("POST", "/api/answers", { cells: [cell("B1", "now", "inf", "-", "q"), cell("C1", "y3", "none", "768", "q"), cell("E1", "-", "7"), cell("F3", "-", "More on isogenies."), cell("C10", "y10", "hybrid")] }, t)).status, 200);
 
   r = await call("POST", "/api/section", { section: "A", expertise: "substantial", confidence: "medium", comment: "No conflicts." }, t);
   assert.equal(r.status, 200);
@@ -86,7 +86,7 @@ test("live results, exports without emails, closing and reopening", async () => 
     const { body } = await admin("POST", "invite", { name: n, affiliation: "Uni, Dept", email: n.toLowerCase() + "@example.org" });
     tokens.push(body.token);
     await call("POST", "/api/consent", { agree: true }, body.token);
-    await call("POST", "/api/answers", { cells: [{ qid: "A3", row: "-", variant: "c", frame: "y10", value: v }, { qid: "G3", row: "-", variant: "c", frame: "-", value: n + " says: \"hi\", ok" }] }, body.token);
+    await call("POST", "/api/answers", { cells: [{ qid: "A3", row: "-", variant: "c", frame: "y10", value: v }, { qid: "F3", row: "-", variant: "c", frame: "-", value: n + " says: \"hi\", ok" }] }, body.token);
   }
   const res = (await call("GET", "/api/results")).body;
   assert.equal(res.experts, 3);

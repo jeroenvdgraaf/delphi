@@ -144,13 +144,13 @@
      "v": 1,
      "kind": "risk",
      "title": "AI-assisted cryptanalysis",
-     "text": "What is the risk that cryptanalysis carried out mainly by AI systems produces a practical break of a primitive standardized by NIST or ISO?",
+     "text": "What is the risk of a practical break of a primitive standardized by NIST or ISO whose discovery its authors (or a review body such as CIRG) attribute primarily to an AI system?",
      "frames": [
       "y3",
       "y10",
       "y30"
      ],
-     "open": "How should \"mainly by AI\" be defined?"
+     "open": "Is attribution by the authors, or by a review body, a workable definition?"
     }
    ]
   },
@@ -290,30 +290,44 @@
        "label": "BN254: below 64 bits"
       },
       {
-       "id": "bls-120",
-       "label": "BLS12-381: below 120 bits"
-      },
-      {
        "id": "bls-100",
        "label": "BLS12-381: below 100 bits"
+      },
+      {
+       "id": "bls-80",
+       "label": "BLS12-381: below 80 bits"
       }
      ],
      "note": "The extended tower number field sieve (Kim–Barbulescu, 2016) lowered the estimates for both curves, because a pairing maps the curve's discrete logarithm to one in the extension field F_{p^12}. On 6 December 2026 the Ethereum Foundation advised treating BN254 as insecure against classical attackers, without describing an attack.",
-     "open": "Given the Ethereum Foundation's warning of 6 December, are these the right thresholds?"
+     "open": "Are 80 and 64 bits (BN254) and 100 and 80 bits (BLS12-381) the right thresholds?"
     },
     {
      "id": "B6",
      "v": 1,
      "kind": "risk",
      "title": "Generic elliptic-curve discrete logarithm",
-     "text": "What is the risk that a classical attack on ECDL substantially faster than Pollard rho (for example, below the square root of the group order) exists, published or not, for generic prime-order curves?",
+     "text": "Consider prime-order elliptic curves over prime fields with no known special structure, such as P-256 and P-384, with group order q. What is the risk that a classical attack on ECDL exists, published or not, that runs in:",
      "frames": [
       "now",
       "y3",
       "y10",
       "y30"
      ],
-     "open": "Is \"substantially faster than Pollard rho\" well phrased?"
+     "open": "Do these three rows capture the plausible kinds of speed-up?",
+     "rows": [
+      {
+       "id": "eps",
+       "label": "time q^(1/2−ε) for some fixed ε > 0 (any exponential improvement over Pollard rho)"
+      },
+      {
+       "id": "cube",
+       "label": "time q^(1/3) or better"
+      },
+      {
+       "id": "subexp",
+       "label": "subexponential time"
+      }
+     ]
     }
    ]
   },
@@ -479,13 +493,14 @@
      "v": 1,
      "kind": "risk",
      "title": "Module structure",
-     "text": "In November 2026, quantum algorithms were published that solve certain Module-LWE and Module-SIS problems in quasi-polynomial time as the ring degree n grows with the module rank fixed; they are far from practical at the parameters of ML-KEM and ML-DSA (n = 256). What is the risk that attacks exploiting the module structure become better than generic lattice reduction for n = 256 and rank k in {2, 3, 4}?",
+     "text": "In November 2026, quantum algorithms were published that solve certain Module-LWE and Module-SIS problems in quasi-polynomial time as the ring degree n grows with the module rank fixed; they are far from practical at the parameters of ML-KEM and ML-DSA (n = 256). What is the risk that attacks exploiting the module structure reduce the security level of ML-KEM or ML-DSA at their standard parameters by 10% or more, compared with the best attacks on unstructured LWE/SIS of the same dimension?",
      "frames": [
       "y3",
       "y10",
       "y30"
      ],
-     "open": "Is this the right event to ask about?"
+     "open": "Is a 10% loss relative to unstructured LWE/SIS the right threshold?",
+     "quantum": true
     },
     {
      "id": "C8",
@@ -505,7 +520,7 @@
      "v": 1,
      "kind": "risk",
      "title": "Sieving",
-     "text": "The cost of all current lattice attacks is driven by sieving in some block dimension β, at about 2^(0.292β) classically (Becker–Ducas–Gama–Laarhoven, 2016) and 2^(0.257β) quantumly (Chailloux–Loyer, 2021).",
+     "text": "The cost of all current lattice attacks is driven by sieving in some block dimension β, at about 2^(0.292β) classically (Becker–Ducas–Gama–Laarhoven, 2016) and 2^(0.257β) quantumly (Chailloux–Loyer, 2021). Both are heuristic asymptotic time exponents in the RAM model, as in BDGL.",
      "frames": [
       "y3",
       "y10",
@@ -522,7 +537,7 @@
       }
      ],
      "note": "A 2026 preprint shows that any further improvement of the matrix-multiplication exponent below ω = 9/4 would lower the classical exponent.",
-     "open": "Are 0.26 and 0.23 sensible thresholds? Should memory-limited sieving be a separate row?"
+     "open": "Is the asymptotic RAM-model exponent the right measure, or should memory-limited sieving be a separate row?"
     },
     {
      "id": "C10",
@@ -566,8 +581,7 @@
        "id": "256",
        "label": "AES-256 (from 256 to 230 bits)"
       }
-     ],
-     "quantum": true
+     ]
     },
     {
      "id": "D2",
@@ -580,8 +594,7 @@
       "y3",
       "y10",
       "y30"
-     ],
-     "quantum": true
+     ]
     },
     {
      "id": "D3",
@@ -594,8 +607,7 @@
       "y3",
       "y10",
       "y30"
-     ],
-     "quantum": true
+     ]
     },
     {
      "id": "D4",
@@ -633,8 +645,7 @@
       "y3",
       "y10",
       "y30"
-     ],
-     "quantum": true
+     ]
     },
     {
      "id": "E3",
@@ -647,8 +658,7 @@
       "y3",
       "y10",
       "y30"
-     ],
-     "quantum": true
+     ]
     },
     {
      "id": "E4",
@@ -661,8 +671,7 @@
       "y3",
       "y10",
       "y30"
-     ],
-     "quantum": true
+     ]
     },
     {
      "id": "E5",
@@ -675,23 +684,35 @@
       "y3",
       "y10",
       "y30"
-     ],
-     "quantum": true
+     ]
     },
     {
      "id": "E6",
      "v": 1,
      "kind": "risk",
      "title": "Algebraic hash functions",
-     "text": "What is the risk that Poseidon2, at the parameters used in deployed zero-knowledge systems, loses 10% or more of its claimed security level?",
+     "text": "What is the risk that Poseidon2, at the parameters used in deployed zero-knowledge systems, loses 10% or more of its claimed security level, over:",
      "frames": [
       "now",
       "y3",
       "y10",
       "y30"
      ],
-     "quantum": true,
-     "open": "Is \"10% of the claimed level\" meaningful when deployed instances differ?"
+     "open": "Are these the right field sizes to distinguish?",
+     "rows": [
+      {
+       "id": "254",
+       "label": "~254-bit prime fields (for example the scalar field of BN254)"
+      },
+      {
+       "id": "64",
+       "label": "64-bit fields (Goldilocks)"
+      },
+      {
+       "id": "31",
+       "label": "31-bit fields (BabyBear, Mersenne-31)"
+      }
+     ]
     }
    ]
   },
@@ -705,21 +726,31 @@
      "v": 1,
      "kind": "risk",
      "title": "q-type assumptions and trusted setups",
-     "text": "What is the risk of a practical break of a KZG-based commitment scheme in a deployed system, through the q-type assumption it rests on or through a flaw in its trusted setup ceremony?",
+     "text": "What is the risk of a practical break of a KZG-based commitment scheme in a deployed system:",
      "frames": [
       "now",
       "y3",
       "y10",
       "y30"
      ],
-     "open": "Are F1–F4 the zero-knowledge assumptions practitioners actually worry about?"
+     "open": "Are F1–F4 the zero-knowledge assumptions practitioners actually worry about?",
+     "rows": [
+      {
+       "id": "qtype",
+       "label": "through its q-type assumption, with the curve's discrete logarithm still hard"
+      },
+      {
+       "id": "setup",
+       "label": "through a flaw in its trusted setup ceremony"
+      }
+     ]
     },
     {
      "id": "F2",
      "v": 1,
      "kind": "risk",
      "title": "Knowledge assumptions",
-     "text": "What is the risk that a knowledge-of-exponent assumption (as used by Groth16) is shown to be false in a way that allows forging proofs in a deployed system?",
+     "text": "What is the risk that a knowledge-of-exponent assumption (as used by Groth16) is shown to be false in a way that allows forging proofs in a deployed system, on a curve where the discrete logarithm remains hard?",
      "frames": [
       "now",
       "y3",
@@ -733,28 +764,39 @@
      "v": 1,
      "kind": "risk",
      "title": "Proximity gaps",
-     "text": "What is the risk that the proximity-gap conjectures used to set the parameters of FRI-based proof systems (STARKs) are disproved in a way that lowers the soundness of deployed systems by 10% or more?",
+     "text": "What is the risk that the soundness of deployed FRI-based proof systems (STARKs) turns out to be 10% or more lower than claimed, for systems whose parameters rely on:",
      "frames": [
       "now",
       "y3",
       "y10",
       "y30"
      ],
-     "open": "Are F1–F4 the zero-knowledge assumptions practitioners actually worry about?"
+     "open": "Are F1–F4 the zero-knowledge assumptions practitioners actually worry about?",
+     "rows": [
+      {
+       "id": "johnson",
+       "label": "proven proximity gaps (up to the Johnson bound)"
+      },
+      {
+       "id": "capacity",
+       "label": "conjectured proximity gaps (up to list-decoding capacity)"
+      }
+     ]
     },
     {
      "id": "F4",
      "v": 1,
      "kind": "risk",
      "title": "Fiat–Shamir",
-     "text": "What is the risk of a practical break of a deployed proof system caused by the Fiat–Shamir transform itself (not by an implementation error such as a missing input to the hash)?",
+     "text": "What is the risk of another practical break of a deployed proof system caused by the Fiat–Shamir transform itself (not by an implementation error such as a missing input to the hash)?",
      "frames": [
       "now",
       "y3",
       "y10",
       "y30"
      ],
-     "open": "Are F1–F4 the zero-knowledge assumptions practitioners actually worry about?"
+     "open": "Are F1–F4 the zero-knowledge assumptions practitioners actually worry about?",
+     "note": "Khovratovich, Rothblum and Soukhanov (CRYPTO 2025) showed that a class of natural, practically deployed protocols based on GKR is unsound under Fiat–Shamir with any concrete hash function; Fenzi (2026) extended the attack to generated R1CS instances."
     },
     {
      "id": "F5",

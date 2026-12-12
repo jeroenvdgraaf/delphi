@@ -696,19 +696,22 @@
       "y10",
       "y30"
      ],
-     "open": "Are these the right field sizes to distinguish?",
      "rows": [
       {
-       "id": "254",
-       "label": "~254-bit prime fields"
+       "id": "256",
+       "label": "~256-bit fields"
+      },
+      {
+       "id": "128",
+       "label": "~128-bit fields"
       },
       {
        "id": "64",
-       "label": "64-bit fields (Goldilocks)"
+       "label": "~64-bit fields"
       },
       {
-       "id": "31",
-       "label": "31-bit fields (BabyBear, Mersenne-31)"
+       "id": "32",
+       "label": "~32-bit fields"
       }
      ]
     }

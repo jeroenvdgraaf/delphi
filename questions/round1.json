@@ -592,8 +592,7 @@
        "label": "Risk that the quantum exponent drops to 0.23 or below"
       }
      ],
-     "note": "A 2026 preprint shows that any further improvement of the matrix-multiplication exponent below ω = 9/4 would lower the classical exponent.",
-     "open": "Is the asymptotic RAM-model exponent the right measure, or should memory-limited sieving be a separate row?"
+     "note": "A 2026 preprint shows that any further improvement of the matrix-multiplication exponent below ω = 9/4 would lower the classical exponent."
     },
     {
      "id": "C10",

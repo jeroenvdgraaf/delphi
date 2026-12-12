@@ -144,13 +144,12 @@
      "v": 1,
      "kind": "risk",
      "title": "AI-assisted cryptanalysis",
-     "text": "What is the risk of a practical break of a primitive standardized by NIST or ISO whose discovery its authors (or a review body such as CIRG) attribute primarily to an AI system?",
+     "text": "What is the risk that cryptanalysis carried out mainly by AI systems produces a practical break of a primitive standardized by NIST or ISO?",
      "frames": [
       "y3",
       "y10",
       "y30"
-     ],
-     "open": "Is attribution by the authors, or by a review body, a workable definition?"
+     ]
     }
    ]
   },
@@ -499,7 +498,6 @@
       "y10",
       "y30"
      ],
-     "open": "Is a 10% loss relative to unstructured LWE/SIS the right threshold?",
      "quantum": true
     },
     {
@@ -702,7 +700,7 @@
      "rows": [
       {
        "id": "254",
-       "label": "~254-bit prime fields (for example the scalar field of BN254)"
+       "label": "~254-bit prime fields"
       },
       {
        "id": "64",
@@ -733,7 +731,6 @@
       "y10",
       "y30"
      ],
-     "open": "Are F1–F4 the zero-knowledge assumptions practitioners actually worry about?",
      "rows": [
       {
        "id": "qtype",
@@ -756,8 +753,7 @@
       "y3",
       "y10",
       "y30"
-     ],
-     "open": "Are F1–F4 the zero-knowledge assumptions practitioners actually worry about?"
+     ]
     },
     {
      "id": "F3",
@@ -771,7 +767,6 @@
       "y10",
       "y30"
      ],
-     "open": "Are F1–F4 the zero-knowledge assumptions practitioners actually worry about?",
      "rows": [
       {
        "id": "johnson",
